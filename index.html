@@ -137,13 +137,19 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
 #rounds-list small{display:block;color:var(--pizarra);font-size:14px;margin-top:2px}
 #rounds-list .mv{display:flex;gap:6px}
 #rounds-list li.empty{display:block;color:var(--pizarra);border:0;max-width:60ch}
+.rule{grid-column:2 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:10px;font-size:15px}
+.chk,.yr{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.yr input{width:84px;border:2px solid var(--azul);background:#fff;padding:6px 8px;font-size:16px;font-weight:700;line-height:1.2}
+.yr input:focus{outline:3px solid var(--azul);outline-offset:2px}
+.rule-n{flex:1 1 100%;font-size:14px;color:var(--pizarra);max-width:64ch}
+.rule-n.bad{color:var(--rojo);font-weight:600}
 .sq{border:0;background:none;color:var(--azul);width:36px;height:36px;display:grid;place-items:center;font-size:18px;box-shadow:inset 0 0 0 2px var(--pista)}
 .sq:hover{box-shadow:inset 0 0 0 2px var(--azul);background:var(--bruma)}
 .sq:disabled{opacity:.3;cursor:default;background:none;box-shadow:inset 0 0 0 2px var(--pista)}
 .opt{display:flex;gap:14px;align-items:flex-start;padding:9px 0;cursor:pointer}
-.opt input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--azul);background:#fff;display:grid;place-items:center;cursor:pointer}
-.opt input[type=checkbox]:checked{background:var(--azul)}
-.opt input[type=checkbox]:checked::after{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+:is(.opt,.chk) input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--azul);background:#fff;display:grid;place-items:center;cursor:pointer}
+:is(.opt,.chk) input[type=checkbox]:checked{background:var(--azul)}
+:is(.opt,.chk) input[type=checkbox]:checked::after{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
 .opt b{display:block;font-weight:700}
 .opt small{display:block;color:var(--pizarra);font-size:14px;max-width:56ch}
 .optg{padding:9px 0 4px}
@@ -231,6 +237,7 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
 .rd-items li.nxt .it{box-shadow:inset 0 calc(var(--u)*-.3) 0 var(--azul)}
 .rd-items .more{font-size:calc(var(--u)*1.4);font-weight:600;color:var(--pizarra)}
 .rd-pool{margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*1.5);font-weight:600;color:var(--pizarra)}
+.rd-pool:empty{display:none}
 
 .dw-k{font-size:calc(var(--u)*1.6);font-weight:600;color:var(--pizarra)}
 .dw-prize{margin-top:calc(var(--u)*.3);font-size:calc(var(--u)*2.9);font-weight:800;line-height:1.1;color:var(--marino);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -362,6 +369,8 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
   .sh-bar{padding-left:calc(var(--t) + 16px)}
 }
 @media (max-width:640px){
+  table.pv{display:block;overflow-x:auto;white-space:nowrap}
+  table.pv td{overflow-wrap:normal}
   .stage{--u:clamp(7px,2.3vw,12px);height:auto;min-height:100dvh;display:block;overflow:visible}
   .g-bar{height:var(--t);padding-left:calc(var(--u)*1.4)}
   .g-rn{display:none}
@@ -416,7 +425,7 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
     <div class="pane" id="s-pane">
       <section data-step="0" data-drop="emps">
         <h2>Empleados</h2>
-        <p class="lead">Sube un archivo de Excel o CSV, o pega las celdas copiadas desde Excel. Basta una columna con el nombre; el número de empleado y el área son opcionales.</p>
+        <p class="lead">Sube un archivo de Excel o CSV, o pega las celdas copiadas desde Excel. Basta una columna con el nombre; el número de empleado, el área y la fecha de ingreso son opcionales. Con la fecha de ingreso, la app calcula la antigüedad para las rondas que pidan un mínimo.</p>
         <div class="acts">
           <button class="btn" data-act="file:emps">Subir archivo</button>
           <button class="btn ghost" data-act="paste:emps">Pegar lista</button>
@@ -447,8 +456,8 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
       </section>
 
       <section data-step="2" hidden>
-        <h2>Orden de las rondas</h2>
-        <p class="lead">Cada categoría de premios es una ronda. Se sortean de arriba hacia abajo; cambia el orden con las flechas.</p>
+        <h2>Rondas</h2>
+        <p class="lead">Cada categoría de premios es una ronda. Se sortean de arriba hacia abajo; cambia el orden con las flechas. En cada ronda puedes pedir una antigüedad mínima: quien tenga menos no entra al sorteo de esa ronda, pero sí a los demás. Se calcula con la fecha de ingreso, al día del sorteo; quien no la traiga en la lista sí participa.</p>
         <ol id="rounds-list"></ol>
       </section>
 
@@ -695,6 +704,19 @@ async function readXlsx(buf) {
   const sst = [], ss = xml(await get('xl/sharedStrings.xml'));
   if (ss) for (const si of tags(ss, 'si')) sst.push(tags(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join(''));
 
+  /* qué estilos de celda son fechas, para convertir su número de días en año-mes-día */
+  const dateXf = [], sty = xml(await get('xl/styles.xml'));
+  if (sty) {
+    const custom = {};
+    for (const n of tags(sty, 'numFmt')) custom[n.getAttribute('numFmtId')] = n.getAttribute('formatCode') || '';
+    const cx = tags(sty, 'cellXfs')[0];
+    if (cx) for (const xf of tags(cx, 'xf')) {
+      const id = +xf.getAttribute('numFmtId') || 0, code = custom[id];
+      dateXf.push(code !== undefined ? /[dy]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]|\\.|_.|\*./g, '')) : (id >= 14 && id <= 17) || id === 22 || (id >= 27 && id <= 36) || (id >= 50 && id <= 58));
+    }
+  }
+  const d1904 = !!wb && tags(wb, 'workbookPr').some(x => /^(1|true)$/.test(x.getAttribute('date1904') || ''));
+
   const rows = [];
   for (const r of tags(xml(await get(path)), 'row')) {
     const row = []; let ci = 0;
@@ -705,7 +727,7 @@ async function readXlsx(buf) {
       let v = vn ? vn.textContent : '';
       if (t === 's') v = sst[+v] || '';
       else if (t === 'inlineStr') v = tags(c, 't').map(x => x.textContent).join('');
-      else if (t !== 'str' && t !== 'e' && v !== '' && isFinite(+v)) v = String(+(+v).toPrecision(15));   /* 1024.0 pasa a 1024 */
+      else if (t !== 'str' && t !== 'e' && v !== '' && isFinite(+v)) v = (t !== 'b' && dateXf[+c.getAttribute('s') || 0] && +v >= 1 && serialIso(+v, d1904)) || String(+(+v).toPrecision(15));   /* 1024.0 pasa a 1024 */
       row[ci++] = v;
     }
     for (let i = 0; i < row.length; i++) if (row[i] === undefined) row[i] = '';
@@ -737,9 +759,14 @@ const E_SHORT = ['no', 'n', '#', 'id'];
 const E_NAME = ['nombre', 'nombres', 'name', 'empleado', 'empleados', 'colaborador', 'colaboradores', 'participante', 'participantes', 'persona'];
 const E_L1 = ['paterno', 'apellido', 'apellidos'];
 const E_AREA = ['area', 'departamento', 'depto', 'dpto', 'puesto', 'sucursal', 'empresa', 'department', 'ubicacion', 'centro', 'division', 'unidad', 'equipo', 'sede', 'planta', 'gerencia', 'direccion', 'compania', 'cargo', 'costos'];
-const VOC_E = new Set([].concat(JOIN, E_NUM, E_SHORT, E_NAME, E_L1, E_AREA, ['materno']));
+const E_TEN = ['antiguedad', 'antig', 'seniority', 'tenure', 'anos', 'meses', 'years', 'months', 'tiempo'];
+const E_SINCE = ['ingreso', 'alta', 'contratacion', 'incorporacion', 'admision', 'hire', 'hired', 'fechaingreso', 'fechaalta'];
+const E_DATE = ['fecha', 'fec', 'fch', 'f', 'date'];
+const VOC_E = new Set([].concat(JOIN, E_NUM, E_SHORT, E_NAME, E_L1, E_AREA, E_TEN, E_SINCE, E_DATE, ['materno', 'ano', 'mes', 'dias', 'en', 'a', 'al', 'of', 'trabajados', 'trabajado', 'laborados', 'laborado', 'servicio', 'cumplidos', 'inicio', 'start', 'entrada', 'labores', 'laboral']));
 function roleEmp(t) {
   const has = list => t.some(x => list.includes(x));
+  if (has(E_SINCE) || (has(E_DATE) && has(['antiguedad', 'antig', 'inicio', 'start', 'entrada']))) return 'since';     /* «Fecha de ingreso», «Fecha de alta», «Fecha de antigüedad» */
+  if (has(E_TEN)) return 'ten';     /* «Antigüedad (años)», «Años de servicio», «Meses en la empresa» */
   if (has(E_NUM) || (E_SHORT.includes(t[0]) && (t.length === 1 || has(E_NAME) || has(['emp', 'trabajador'])))) return 'num';
   if (t.includes('materno') || (t.includes('segundo') && has(E_L1))) return 'l2';
   if (has(E_L1)) return 'l1';
@@ -762,7 +789,7 @@ function rolePrize(t) {
 }
 function labelRole(cell, voc, role) {
   const t = tokens(cell);
-  if (!t.length || t.length > 5 || !t.every(x => voc.has(x))) return null;
+  if (!t.length || t.length > 7 || !t.every(x => voc.has(x))) return null;
   return role(t);
 }
 const hasLetters = v => /\p{L}/u.test(v);
@@ -772,25 +799,93 @@ function colTools(data, roles) {
   return { frac, free };
 }
 
+/* ---- fecha de ingreso y antigüedad ---- */
+const MES = { ene: 1, enero: 1, jan: 1, january: 1, feb: 2, febrero: 2, february: 2, mar: 3, marzo: 3, march: 3, abr: 4, abril: 4, apr: 4, april: 4, may: 5, mayo: 5, jun: 6, junio: 6, june: 6, jul: 7, julio: 7, july: 7, ago: 8, agosto: 8, aug: 8, august: 8, sep: 9, sept: 9, set: 9, septiembre: 9, setiembre: 9, september: 9, oct: 10, octubre: 10, october: 10, nov: 11, noviembre: 11, november: 11, dic: 12, diciembre: 12, dec: 12, december: 12 };
+const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();      /* días del mes m, de 1 a 12 */
+const p2 = n => String(n).padStart(2, '0');
+const isoDate = (y, m, d) => y >= 1900 && y <= 2200 && m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m) ? `${y}-${p2(m)}-${p2(d)}` : null;
+const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
+const yy = y => y >= 100 ? y : y + (y <= new Date().getFullYear() % 100 ? 2000 : 1900);      /* «19» es 2019; «98», 1998 */
+/* Número de serie de Excel (días desde 1900) a año-mes-día. */
+const serialIso = (n, d1904) => { const d = new Date(Date.UTC(1899, 11, 30) + (Math.floor(n) + (d1904 ? 1462 : 0)) * 864e5); return isoDate(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); };
+const cleanDate = v => norm(v).replace(/[t ]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?\s*(z|[ap]\.? ?m\.?)?$/, '').replace(/^(lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday),? +/, '').trim();
+const DMY = /^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4}|\d{2})$/;
+/* Lee una fecha y la devuelve como «2019-03-15», o null si no se entiende.
+   Acepta 15/03/2019, 15-03-19, 2019-03-15, 15-mar-2019, 15 de marzo de 2019, March 15, 2019, 20190315
+   y el número de serie de Excel. En 05/03/2019 el día va primero, salvo que la columna diga otra cosa (dayFirst). */
+function parseDate(v, dayFirst) {
+  const s = cleanDate(v);
+  if (!s) return null;
+  let m;
+  if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s))) return isoDate(+m[1], +m[2], +m[3]);
+  if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return isoDate(+m[1], +m[2], +m[3]);
+  if ((m = DMY.exec(s))) { const a = +m[1], b = +m[2], y = yy(+m[3]); return dayFirst === false ? isoDate(y, a, b) || isoDate(y, b, a) : isoDate(y, b, a) || isoDate(y, a, b); }
+  if ((m = /^(\d{1,2})[-/. ]+(?:de )?([a-z]+)\.?[-/., ]+(?:de |del )?(\d{4}|\d{2})$/.exec(s)) && MES[m[2]]) return isoDate(yy(+m[3]), MES[m[2]], +m[1]);
+  if ((m = /^([a-z]+)\.? (\d{1,2}),? (?:de |del )?(\d{4})$/.exec(s)) && MES[m[1]]) return isoDate(+m[3], MES[m[1]], +m[2]);
+  if (/^\d+(\.\d+)?$/.test(s) && +s >= 14611 && +s < 73051) return serialIso(+s, false);
+  return null;
+}
+/* Años cumplidos desde una fecha «2019-03-15» hasta el día now, con fracción. Cuenta por meses de calendario,
+   así que en el aniversario da el entero exacto (1 al cumplir un año, 0.5 a los seis meses). Negativo si la fecha es futura. */
+function yearsSince(s, now) {
+  const y1 = +s.slice(0, 4), m1 = +s.slice(5, 7), d1 = +s.slice(8, 10);
+  let mo = (now.y - y1) * 12 + (now.m - m1);
+  if (now.d < Math.min(d1, dim(now.y, now.m))) mo--;
+  if (mo < 0) return -1;
+  const at = k => { const t = m1 - 1 + k, y = y1 + Math.floor(t / 12), m = t % 12 + 1; return Date.UTC(y, m - 1, Math.min(d1, dim(y, m))); };
+  const a = at(mo), b = at(mo + 1), t = Date.UTC(now.y, now.m - 1, now.d);
+  return (mo + Math.max(0, Math.min(0.999, (t - a) / (b - a)))) / 12;
+}
+/* Antigüedad de una persona en años al día now: la calcula con su fecha de ingreso; si no hay, usa la que venga escrita.
+   null si la lista no trae ninguna de las dos. */
+const tenOf = (e, now) => e.since ? Math.max(0, yearsSince(e.since, now || today())) : (e.ten != null ? e.ten : null);
+
+/* Antigüedad escrita en años. Acepta «3», «0.5», «0,5», «8 meses», «1 año 6 meses» o «2a 3m».
+   Un número solo se toma en la unidad del encabezado: años, o meses o días si la columna lo dice.
+   Vacía o ilegible queda como desconocida (null). «Menos de 1 año» cuenta como algo menos de 1. */
+const tenUnit = t => t.some(x => x === 'anos' || x === 'years') ? 'y' : t.some(x => x === 'meses' || x === 'mes' || x === 'months') ? 'm' : t.includes('dias') ? 'd' : 'y';
+function parseTenure(v, unit) {
+  const s = norm(v).replace(/(\d),(\d)/g, '$1.$2');
+  if (!s) return null;
+  let y = null;
+  if (/^\d+(\.\d+)?(e[+-]?\d+)?$/.test(s)) y = +s / (unit === 'm' ? 12 : unit === 'd' ? 365 : 1);
+  else {
+    const re = /(\d+(?:\.\d+)?)\s*(anos|ano|a|years|year|yrs|yr|y|meses|mes|months|month|mo|m|dias|dia|days|day|d)(?![a-z])/g;
+    let m;
+    while ((m = re.exec(s))) { const n = +m[1], u = m[2].charAt(0); y = (y || 0) + (u === 'm' ? n / 12 : u === 'd' ? n / 365 : n); }
+    if (y === null) return null;
+    if (/menos|menor|</.test(s)) y -= 0.001;
+  }
+  return y >= 0 && y <= 80 ? Math.round(y * 1e6) / 1e6 : null;
+}
 function mapEmps(rows) {
-  const out = { list: [], dup: 0 };
+  const out = { list: [], dup: 0, tenBad: 0, badNames: [], tenCol: null };
   if (!rows.length) return out;
   const width = Math.max.apply(null, rows.map(r => r.length));
   const roles = Array(width).fill(null); let start = 0;
   const hdr = rows[0].map(c => labelRole(c, VOC_E, roleEmp));
   if (hdr.some(Boolean) && !rows[0].some(c => /^\d+$/.test(c))) { hdr.forEach((r, i) => { roles[i] = r; }); start = 1; }
   const data = rows.slice(start), { frac, free } = colTools(data, roles);
-  const isCode = v => /\d/.test(v) && !/\s/.test(v) && v.length <= 14;
+  const isCode = v => /\d/.test(v) && !/\s/.test(v) && v.length <= 14 && !/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(v);
   const isText = i => frac(i, hasLetters) >= 0.7 && frac(i, isCode) < 0.5;
   if (!roles.includes('name') && !roles.includes('l1')) {
-    if (!roles.includes('num')) { const c = free().find(i => frac(i, isCode) >= 0.7); if (c !== undefined) roles[c] = 'num'; }
+    const distinct = i => { const v = data.map(r => r[i] || '').filter(Boolean); return v.length ? new Set(v).size / v.length : 0; };
+    if (!roles.includes('num')) { const c = free().find(i => frac(i, isCode) >= 0.7 && distinct(i) >= 0.9); if (c !== undefined) roles[c] = 'num'; }
     let c = free().find(isText); if (c === undefined) c = free()[0];
     if (c === undefined) return out;
     roles[c] = 'name';
     if (!start && !roles.includes('area')) { const a = free().find(i => i > c && isText(i)); if (a !== undefined) roles[a] = 'area'; }
   }
   const cols = r => roles.map((x, i) => x === r ? i : -1).filter(i => i >= 0);
-  const cN = cols('name').concat(cols('l1'), cols('l2')), cA = cols('area')[0], cK = cols('num')[0];
+  const cN = cols('name').concat(cols('l1'), cols('l2')), cA = cols('area')[0], cK = cols('num')[0], cT = cols('ten')[0], cS = cols('since')[0];
+  const unit = cT !== undefined && start ? tenUnit(tokens(rows[0][cT])) : 'y';
+  /* ¿05/03/2019 es 5 de marzo o 3 de mayo? Lo decide la columna entera: basta una fecha con día mayor que 12.
+     Si ninguna lo aclara, el día va primero, como se escribe en México. */
+  const dayFirst = c => { let d = 0, m = 0; if (c !== undefined) for (const r of data) { const x = DMY.exec(cleanDate(r[c] || '')); if (x) { if (+x[1] > 12) d++; else if (+x[2] > 12) m++; } } return d >= m; };
+  const dfS = dayFirst(cS), dfT = dayFirst(cT), now = today();
+  /* una fecha de ingreso futura o de hace más de 80 años es un error de captura */
+  const hire = (v, df) => { const d = parseDate(v, df); if (!d) return null; const y = yearsSince(d, now); return y >= 0 && y <= 80 ? d : null; };
+  out.tenCol = cS !== undefined ? 'since' : cT !== undefined ? 'ten' : null;
   const seen = new Set();
   for (const r of data) {
     const name = niceName(cN.map(i => r[i] || '').filter(Boolean).join(' '));
@@ -798,7 +893,12 @@ function mapEmps(rows) {
     const area = cA === undefined ? '' : (r[cA] || '').slice(0, 60), num = cK === undefined ? '' : (r[cK] || '').slice(0, 20);
     const k = num ? 'n:' + norm(num) : 'x:' + norm(name) + '|' + norm(area);
     if (seen.has(k)) { out.dup++; continue; }
-    seen.add(k); out.list.push({ k, name, area, num });
+    const rawS = cS === undefined ? '' : r[cS] || '', rawT = cT === undefined ? '' : r[cT] || '';
+    let since = rawS ? hire(rawS, dfS) : null;
+    const ten = rawT ? parseTenure(rawT, unit) : null;
+    if (rawT && ten === null && !since) since = hire(rawT, dfT);      /* una fecha en la columna de antigüedad */
+    if ((rawS || rawT) && !since && ten === null) { out.tenBad++; if (out.badNames.length < 3) out.badNames.push(name); }
+    seen.add(k); out.list.push({ k, name, area, num, ten, since });
   }
   return out;
 }
@@ -869,11 +969,32 @@ const givenItem = id => S.wins.reduce((a, w) => a + (!w.void && w.item === id ? 
 const leftOf = rk => totalOf(rk) - givenOf(rk);
 const totalPrizes = () => S.items.reduce((a, i) => a + i.qty, 0);
 
-/* Quién participa en una ronda: fuera los anulados (no estaban) y quien ya ganó. */
+/* Quién participa en una ronda: fuera los anulados (no estaban), quien ya ganó y, si la ronda pide
+   antigüedad mínima, quien tiene menos. Quien no trae fecha de ingreso ni antigüedad en la lista sí participa. */
 function pool(rk) {
   const out = new Set();
   for (const w of S.wins) if (w.void || S.opts.once || w.rk === rk) out.add(w.k);
-  return S.emps.filter(e => !out.has(e.k));
+  const min = minOf(S.rounds.find(x => x.key === rk)), now = today();
+  return S.emps.filter(e => { if (out.has(e.k)) return false; if (min === null) return true; const t = tenOf(e, now); return t === null || t >= min; });
+}
+/* Antigüedad mínima que pide una ronda, en años; null si no pide ninguna. */
+const minOf = r => r && r.min > 0 ? r.min : null;
+const ruled = () => S.rounds.filter(r => minOf(r) !== null);
+const yrs = n => { const v = Math.floor(n * 10 + 1e-6) / 10; return v.toLocaleString('es-MX') + (v === 1 ? ' año' : ' años'); };
+const tenText = n => { if (n == null) return ''; if (n >= 1) return yrs(n); const m = Math.floor(n * 12 + 1e-6); return m < 1 ? 'menos de 1 mes' : plural(m, 'mes', 'meses'); };
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const dateText = s => `${+s.slice(8, 10)} ${MESES[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const roundsSub = () => S.rounds.length ? plural(S.rounds.length, 'ronda', 'rondas') + (ruled().length ? ', con requisito' : '') : 'Se arman con los premios';
+/* A cuántas personas deja fuera hoy el requisito de una ronda (solo lo ve quien configura). */
+function ruleNote(r) {
+  if (minOf(r) === null) return { bad: false, text: 'Escribe cuántos años pide esta ronda. Con 0 no se deja fuera a nadie.' };
+  const E = S.emps, now = today(), T = E.map(e => tenOf(e, now)), unk = T.filter(t => t === null).length, low = T.filter(t => t !== null && t < r.min).length, ok = E.length - low, tot = totalOf(r.key);
+  if (!E.length) return { bad: false, text: 'Al cargar la lista de empleados verás aquí a cuántas personas deja fuera.' };
+  if (unk === E.length) return { bad: true, text: 'La lista no trae fecha de ingreso, así que este requisito no deja fuera a nadie. Agrega la columna Fecha de ingreso y vuelve a cargar la lista.' };
+  let text = low ? `${low === 1 ? 'Queda fuera 1 persona' : `Quedan fuera ${fmt(low)} personas`} con menos antigüedad; ${ok === 1 ? 'participa' : 'participan'} ${fmt(ok)} de ${fmt(E.length)}.` : 'Hoy no deja fuera a nadie.';
+  if (unk) text += ` ${plural(unk, 'persona no trae', 'personas no traen')} fecha de ingreso y ${unk === 1 ? 'participa' : 'participan'}.`;
+  if (ok < tot) text += ` La ronda tiene ${plural(tot, 'premio', 'premios')}: ${tot - ok === 1 ? 'sobraría 1' : 'sobrarían ' + fmt(tot - ok)}.`;
+  return { bad: ok < tot, text };
 }
 function activeItem(rk) {
   const it = S.pick && S.items.find(i => i.id === S.pick && i.rk === rk);
@@ -1011,13 +1132,25 @@ async function importEmps(rows) {
     how = await ask('Ya hay una lista de empleados', `La lista actual tiene ${plural(S.emps.length, 'persona', 'personas')} y la nueva trae ${fmt(r.list.length)}.`, [['replace', 'Reemplazar la lista'], ['add', 'Agregar a la lista'], [null, 'Cancelar']]);
     if (!how) return;
   }
-  let added = r.list.length, dup = r.dup;
+  let added = r.list.length, dup = r.dup, upd = 0;
   if (how === 'add') {
-    const seen = new Set(S.emps.map(e => e.k)), extra = r.list.filter(e => !seen.has(e.k));
-    dup += r.list.length - extra.length; added = extra.length; S.emps = S.emps.concat(extra);
+    const cur = new Map(S.emps.map(e => [e.k, e])), extra = [];
+    for (const e of r.list) {
+      const o = cur.get(e.k);
+      if (!o) extra.push(e);
+      else if ((e.since && o.since !== e.since) || (e.ten != null && o.ten !== e.ten)) { if (e.since) o.since = e.since; if (e.ten != null) o.ten = e.ten; upd++; }      /* quien ya estaba conserva su lugar y recibe su fecha */
+      else dup++;
+    }
+    added = extra.length; S.emps = S.emps.concat(extra);
   } else S.emps = r.list;
   save(); renderSetup();
-  toast(plural(added, 'persona cargada', 'personas cargadas') + '.' + (dup ? ` Se ${dup === 1 ? 'omitió' : 'omitieron'} ${plural(dup, 'fila repetida', 'filas repetidas')}.` : ''));
+  const msg = (added || !upd ? plural(added, 'persona cargada', 'personas cargadas') + '. ' : '') + (upd ? `Se actualizó la fecha de ingreso de ${plural(upd, 'persona', 'personas')}. ` : '') + (dup ? `Se ${dup === 1 ? 'omitió' : 'omitieron'} ${plural(dup, 'fila repetida', 'filas repetidas')}. ` : '');
+  if (r.tenBad) {
+    const who = r.badNames.join(', ') + (r.tenBad > r.badNames.length ? ' y más' : '');
+    toast(msg + (r.tenCol === 'since'
+      ? `No se pudo leer la fecha de ingreso de ${plural(r.tenBad, 'persona', 'personas')} (${who}), así que ${r.tenBad === 1 ? 'participará' : 'participarán'} en todas las rondas. Escríbela como día/mes/año: 15/03/2019.`
+      : `No se pudo leer la antigüedad de ${plural(r.tenBad, 'persona', 'personas')} (${who}), así que ${r.tenBad === 1 ? 'participará' : 'participarán'} en todas las rondas. Escríbela en años, con número: 3 o 0.5.`), true);
+  } else toast(msg.trim());
 }
 async function importItems(rows) {
   const r = mapItems(rows);
@@ -1026,7 +1159,9 @@ async function importItems(rows) {
     const ok = await ask('Cambiar los premios reinicia el sorteo', `Se borran los ${plural(validWins().length, 'ganador ya sorteado', 'ganadores ya sorteados')}.`, [['yes', 'Cambiar premios y borrar ganadores'], [null, 'Cancelar']]);
     if (!ok) return;
   }
-  S.items = r.items; S.rounds = r.rounds; S.wins = []; S.cur = 0; S.pick = null;
+  const kept = new Map(S.rounds.map(x => [x.key, x.min]));
+  S.items = r.items; S.rounds = r.rounds.map(x => Object.assign(x, { min: kept.has(x.key) && kept.get(x.key) != null ? kept.get(x.key) : null }));
+  S.wins = []; S.cur = 0; S.pick = null;
   save(); renderSetup();
   toast(`${plural(totalPrizes(), 'premio', 'premios')} en ${plural(S.rounds.length, 'ronda', 'rondas')}.`);
 }
@@ -1039,8 +1174,10 @@ async function loadDemo() {
   const N = ['Ana', 'Luis', 'María', 'Carlos', 'Fernanda', 'Jorge', 'Daniela', 'Miguel', 'Paola', 'Ricardo', 'Sofía', 'Héctor', 'Valeria', 'Raúl', 'Gabriela', 'Óscar', 'Mariana', 'Iván', 'Lucía', 'Sergio', 'Karla', 'Andrés', 'Mónica', 'Eduardo'];
   const A = ['Hernández', 'García', 'Martínez', 'López', 'González', 'Rodríguez', 'Pérez', 'Sánchez', 'Ramírez', 'Cruz', 'Flores', 'Gómez', 'Morales', 'Vázquez', 'Jiménez', 'Reyes', 'Torres', 'Díaz', 'Mendoza', 'Aguilar', 'Ortiz', 'Castillo', 'Chávez', 'Ruiz'];
   const D = ['Operaciones', 'Ventas', 'Finanzas', 'Recursos Humanos', 'Sistemas', 'Logística', 'Compras', 'Calidad'];
-  const rowsE = [['Número', 'Nombre', 'Área']];
-  for (let i = 0; i < 64; i++) { const j = Math.floor(i / 24); rowsE.push([String(1001 + i), `${N[i % 24]} ${A[(i * 5 + j * 7) % 24]} ${A[(i * 11 + 5 + j * 3) % 24]}`, D[(i * 3 + j) % 8]]); }
+  const T = [36, 5, 84, 144, 12, 10, 60, 24, 180, 3, 48, 108, 18], n0 = new Date();      /* meses en la empresa */
+  const since = i => { const d = new Date(n0.getFullYear(), n0.getMonth() - T[i % 13], n0.getDate() - (i * 7) % 28); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`; };
+  const rowsE = [['Número', 'Nombre', 'Área', 'Fecha de ingreso']];
+  for (let i = 0; i < 64; i++) { const j = Math.floor(i / 24); rowsE.push([String(1001 + i), `${N[i % 24]} ${A[(i * 5 + j * 7) % 24]} ${A[(i * 11 + 5 + j * 3) % 24]}`, D[(i * 3 + j) % 8], since(i)]); }
   const rowsP = [['Categoría', 'Producto', 'Cantidad'], ['Pantallas', 'Pantalla de 55"', '2'], ['Pantallas', 'Pantalla de 43"', '3'], ['Audífonos', 'Audífonos inalámbricos', '8'], ['Air fryers', 'Air fryer de 4 litros', '6'], ['Bocinas', 'Bocina Bluetooth', '5']];
   await createRaffle('Rifa de demostración', '');
   S.demo = true;
@@ -1088,7 +1225,7 @@ function renderHome() {
     if (K) h += mrow('sm', 'lock', 'Bloquear', 'Cierra la rifa. Para volver a entrar pide la contraseña.');
   }
   main.innerHTML = h;
-  let s = `<h2>Estado de la rifa</h2><dl class="facts"><dt>Personas</dt><dd>${fmt(E)}</dd><dt>Premios</dt><dd>${P ? `${fmt(P)} en ${plural(R, 'ronda', 'rondas')}` : '0'}</dd><dt>Sorteados</dt><dd>${fmt(W)} de ${fmt(P)}</dd><dt>Guardado</dt><dd>${!canStore ? 'Solo en memoria' : K ? 'Cifrado' : 'Sin cifrar'}</dd></dl>` + whereNote();
+  let s = `<h2>Estado de la rifa</h2><dl class="facts"><dt>Personas</dt><dd>${fmt(E)}</dd><dt>Premios</dt><dd>${P ? `${fmt(P)} en ${plural(R, 'ronda', 'rondas')}` : '0'}</dd><dt>Sorteados</dt><dd>${fmt(W)} de ${fmt(P)}</dd>${ruled().length ? `<dt>Requisitos</dt><dd>${ruled().map(r => `${esc(r.name)}: ${tenText(r.min)} o más`).join('<br>')}</dd>` : ''}<dt>Guardado</dt><dd>${!canStore ? 'Solo en memoria' : K ? 'Cifrado' : 'Sin cifrar'}</dd></dl>` + whereNote();
   if (S.demo) s += '<p>Esta demostración no contiene datos reales.</p>';
   else if (canStore) {
     s += K ? '<p>Se guardan <b>cifradas con tu contraseña</b>. Sin ella no se pueden leer, ni siquiera desde este equipo.</p>'
@@ -1139,7 +1276,7 @@ function renderNew(main, side, title, state) {
 
 /* ---------- configuración por pasos ---------- */
 let step = 0, passOpen = false;
-const STEPS = ['Empleados', 'Premios', 'Orden de las rondas', 'Reglas y seguridad'];
+const STEPS = ['Empleados', 'Premios', 'Rondas', 'Reglas y seguridad'];
 function renderPass() {
   const box = $('#s-pass');
   if (S.demo) { box.innerHTML = '<p>La demostración usa datos inventados y no lleva contraseña.</p>'; return; }
@@ -1162,7 +1299,7 @@ function renderSetup() {
   if (!S) return show('home');
   $('#s-name').textContent = S.title;
   const E = S.emps, I = S.items, n = S.rounds.length, P = totalPrizes();
-  const sub = [E.length ? plural(E.length, 'persona', 'personas') : 'Sin cargar', P ? plural(P, 'premio', 'premios') : 'Sin cargar', n ? plural(n, 'ronda', 'rondas') : 'Se arma con los premios', S.demo ? 'Demostración' : K ? 'Con contraseña' : 'Sin contraseña'];
+  const sub = [E.length ? plural(E.length, 'persona', 'personas') : 'Sin cargar', P ? plural(P, 'premio', 'premios') : 'Sin cargar', roundsSub(), S.demo ? 'Demostración' : K ? 'Con contraseña' : 'Sin contraseña'];
   const ok = [E.length > 0, P > 0, n > 0, !!K];
   $('#s-steps').innerHTML = STEPS.map((t, i) => `<li class="row${i === step ? ' on' : ''}${i > step ? ' off' : ''}"><button class="step" data-act="step:${i}"${i === step ? ' aria-current="step"' : ''}><span class="n">${i + 1}</span><b>${t}</b><small>${ok[i] ? ICON.check : ''}${esc(sub[i])}</small></button></li>`).join('');
   $('#s-rest').classList.toggle('off', step < STEPS.length - 1);
@@ -1171,11 +1308,11 @@ function renderSetup() {
   const se = $('#sum-emps');
   if (!E.length) se.innerHTML = '';
   else {
-    const hA = E.some(e => e.area), hN = E.some(e => e.num), show = E.slice(0, 6);
+    const now = today(), T = E.map(e => tenOf(e, now)), hA = E.some(e => e.area), hN = E.some(e => e.num), hS = E.some(e => e.since), hT = T.some(t => t !== null), noT = T.filter(t => t === null).length, show = E.slice(0, 6);
     se.innerHTML = `<p class="big">${plural(E.length, 'persona', 'personas')}</p>
-      <table class="pv"><thead><tr>${hN ? '<th>Número</th>' : ''}<th>Nombre</th>${hA ? '<th>Área</th>' : ''}</tr></thead>
-      <tbody>${show.map(e => `<tr>${hN ? `<td>${esc(e.num)}</td>` : ''}<td>${esc(e.name)}</td>${hA ? `<td>${esc(e.area)}</td>` : ''}</tr>`).join('')}</tbody></table>
-      <p class="note">${E.length > show.length ? `Se muestran las primeras ${show.length}. ` : ''}<button class="link" data-act="clear:emps">Quitar lista</button></p>`;
+      <table class="pv"><thead><tr>${hN ? '<th>Número</th>' : ''}<th>Nombre</th>${hA ? '<th>Área</th>' : ''}${hS ? '<th>Ingreso</th>' : ''}${hT ? '<th>Antigüedad hoy</th>' : ''}</tr></thead>
+      <tbody>${show.map((e, i) => `<tr>${hN ? `<td>${esc(e.num)}</td>` : ''}<td>${esc(e.name)}</td>${hA ? `<td>${esc(e.area)}</td>` : ''}${hS ? `<td>${e.since ? dateText(e.since) : ''}</td>` : ''}${hT ? `<td>${esc(tenText(T[i]))}</td>` : ''}</tr>`).join('')}</tbody></table>
+      <p class="note">${E.length > show.length ? `Se muestran las primeras ${show.length}. ` : ''}${noT && (hT || ruled().length) ? `${plural(noT, 'persona no trae', 'personas no traen')} fecha de ingreso; ${noT === 1 ? 'participa' : 'participan'} en todas las rondas. ` : ''}<button class="link" data-act="clear:emps">Quitar lista</button></p>`;
   }
   const si = $('#sum-items');
   if (!I.length) si.innerHTML = '';
@@ -1189,8 +1326,10 @@ function renderSetup() {
   $('#rounds-list').innerHTML = n ? S.rounds.map((r, i) => {
     const its = itemsOf(r.key), t = totalOf(r.key), g = givenOf(r.key);
     const detail = its.length === 1 && norm(its[0].name) === r.key ? '' : ': ' + its.map(x => `${esc(x.name)}${x.qty > 1 ? ' ×' + x.qty : ''}`).join(', ');
+    const on = r.min != null, note = on ? ruleNote(r) : null;
     return `<li><span class="rn">${i + 1}</span><div><b>${esc(r.name)}</b><small>${plural(t, 'premio', 'premios')}${detail}${g ? `. Ya se ${g === 1 ? 'sorteó' : 'sortearon'} ${g}.` : ''}</small></div>
-      <div class="mv"><button class="sq" data-act="up:${i}" aria-label="Subir ${esc(r.name)}"${i ? '' : ' disabled'}>${ICON.up}</button><button class="sq" data-act="down:${i}" aria-label="Bajar ${esc(r.name)}"${i < n - 1 ? '' : ' disabled'}>${ICON.down}</button></div></li>`;
+      <div class="mv"><button class="sq" data-act="up:${i}" aria-label="Subir ${esc(r.name)}"${i ? '' : ' disabled'}>${ICON.up}</button><button class="sq" data-act="down:${i}" aria-label="Bajar ${esc(r.name)}"${i < n - 1 ? '' : ' disabled'}>${ICON.down}</button></div>
+      <div class="rule"><label class="chk"><input type="checkbox" data-rule="${i}"${on ? ' checked' : ''}><span>Pedir antigüedad mínima</span></label>${on ? `<label class="yr"><span>Años</span><input type="number" data-min="${i}" min="0" max="60" step="0.5" value="${r.min}" inputmode="decimal"></label><p class="rule-n${note.bad ? ' bad' : ''}" aria-live="polite">${esc(note.text)}</p>` : ''}</div></li>`;
   }).join('') : '<li class="empty">Las rondas aparecen aquí al cargar los premios: una por cada categoría, en el orden de la lista.</li>';
 
   const ti = $('#f-title'); if (document.activeElement !== ti) ti.value = S.title;
@@ -1309,7 +1448,7 @@ function renderStage() {
       const l = it.qty - givenItem(it.id), inner = `<b>${l}</b><span>${esc(it.name)}</span>`;
       return `<li class="${multi && act && act.id === it.id ? 'nxt' : ''}">${multi && l ? `<button class="it" data-act="pick:${it.id}" title="Sortear este premio primero">${inner}</button>` : `<div class="it${l ? '' : ' out'}">${inner}</div>`}</li>`;
     }).join('') + (its.length > list.length ? `<li class="more">y ${plural(its.length - list.length, 'producto más', 'productos más')}</li>` : '');
-    $('#rd-pool').textContent = P.length ? `Participan ${plural(P.length, 'persona', 'personas')}` : (left ? `Ya no quedan participantes. Sobran ${plural(left, 'premio', 'premios')} en esta ronda.` : '');
+    $('#rd-pool').textContent = !P.length && left ? `No hay participantes disponibles para esta ronda. ${left === 1 ? 'Sobra' : 'Sobran'} ${plural(left, 'premio', 'premios')}.` : '';
     fitHero();
   }
   if ((mode === 'rolling' || mode === 'revealed') && shown) {
@@ -1362,7 +1501,7 @@ function enterStage(keep) {
 }
 
 function commit(item, r, emp) {
-  const w = { id: uid(), item: item.id, rk: r.key, round: r.name, prize: item.name, k: emp.k, name: emp.name, area: emp.area, num: emp.num, at: Date.now(), void: false };
+  const w = { id: uid(), item: item.id, rk: r.key, round: r.name, prize: item.name, k: emp.k, name: emp.name, area: emp.area, num: emp.num, since: emp.since || null, ten: tenOf(emp), at: Date.now(), void: false };
   S.wins.push(w); save(); freshWin = w.id;
   return w;
 }
@@ -1579,10 +1718,10 @@ function renderResults() {
 function exportCsv() {
   const order = new Map(S.rounds.map((r, i) => [r.key, i]));
   const rows = S.wins.slice().sort((a, b) => ((order.get(a.rk) || 0) - (order.get(b.rk) || 0)) || (a.at - b.at)).map(w => [
-    (order.get(w.rk) || 0) + 1, w.round, w.prize, w.name, w.num, w.area,
+    (order.get(w.rk) || 0) + 1, w.round, w.prize, w.name, w.num, w.area, w.since || '', w.ten == null ? '' : String(Math.floor(w.ten * 100) / 100),
     new Date(w.at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' }), w.void ? 'Anulado' : 'Ganador']);
   if (!rows.length) return toast('Todavía no hay ganadores que descargar.');
-  download('ganadores-rifa.csv', toCsv([['Ronda', 'Categoría', 'Premio', 'Nombre', 'Número de empleado', 'Área', 'Fecha y hora', 'Estado']].concat(rows)), 'text/csv;charset=utf-8');
+  download('ganadores-rifa.csv', toCsv([['Ronda', 'Categoría', 'Premio', 'Nombre', 'Número de empleado', 'Área', 'Fecha de ingreso', 'Antigüedad (años)', 'Fecha y hora', 'Estado']].concat(rows)), 'text/csv;charset=utf-8');
 }
 
 /* ---------- navegación ---------- */
@@ -1657,7 +1796,7 @@ async function run(act, arg) {
       break;
     }
     case 'tpl':
-      if (arg === 'emps') download('plantilla_empleados.csv', toCsv([['Número', 'Nombre', 'Área'], ['1001', 'Ana Hernández López', 'Ventas'], ['1002', 'Luis García Pérez', 'Operaciones'], ['1003', 'María Martínez Cruz', 'Finanzas']]), 'text/csv;charset=utf-8');
+      if (arg === 'emps') download('plantilla_empleados.csv', toCsv([['Número', 'Nombre', 'Área', 'Fecha de ingreso'], ['1001', 'Ana Hernández López', 'Ventas', '15/03/2019'], ['1002', 'Luis García Pérez', 'Operaciones', '22/08/2026'], ['1003', 'María Martínez Cruz', 'Finanzas', '20/11/2014']]), 'text/csv;charset=utf-8');
       else download('plantilla_premios.csv', toCsv([['Categoría', 'Producto', 'Cantidad'], ['Pantallas', 'Pantalla de 55 pulgadas', '2'], ['Pantallas', 'Pantalla de 43 pulgadas', '3'], ['Audífonos', 'Audífonos inalámbricos', '8'], ['Air fryers', 'Air fryer de 4 litros', '6']]), 'text/csv;charset=utf-8');
       break;
     case 'clear':
@@ -1761,6 +1900,24 @@ $$('[data-drop]').forEach(p => {
   p.addEventListener('drop', e => { e.preventDefault(); p.classList.remove('over'); takeFile(e.dataTransfer.files[0], p.dataset.drop); });
 });
 ['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest('[data-drop]')) e.preventDefault(); }));
+/* requisito de antigüedad de cada ronda */
+$('#rounds-list').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.rule === undefined) return;
+  S.rounds[+t.dataset.rule].min = t.checked ? 1 : null;
+  save(); renderSetup();
+  const inp = $(`[data-min="${t.dataset.rule}"]`); if (inp) inp.select();
+});
+$('#rounds-list').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.min === undefined) return;
+  const v = parseFloat(String(t.value).replace(',', '.')), r = S.rounds[+t.dataset.min];
+  r.min = isFinite(v) && v > 0 ? Math.min(v, 60) : 0;
+  save();
+  const note = ruleNote(r), p = $('.rule-n', t.closest('li')), sm = $('#s-steps li:nth-child(3) small');
+  p.textContent = note.text; p.classList.toggle('bad', note.bad);
+  if (sm) sm.innerHTML = ICON.check + esc(roundsSub());
+});
 let titleT = 0;
 $('#f-title').addEventListener('input', e => { S.title = e.target.value.trim() || 'Rifa'; $('#s-name').textContent = S.title; clearTimeout(titleT); titleT = setTimeout(save, 300); });
 $('#o-once').addEventListener('change', e => { S.opts.once = e.target.checked; save(); });
