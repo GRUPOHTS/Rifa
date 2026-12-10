@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
@@ -127,6 +127,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 .sum:empty{display:none}
 .sum .big{font-size:20px;font-weight:800}
 .sum .note{color:var(--pizarra);font-size:14px;margin-top:10px}
+.sum .note .link+.link{margin-left:20px}
 table.pv{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
 table.pv th{text-align:left;font-weight:700;color:var(--pizarra);padding:6px 12px 6px 0;border-bottom:2px solid var(--pista)}
 table.pv td{padding:6px 12px 6px 0;border-bottom:1px solid var(--pista);overflow-wrap:anywhere;vertical-align:top}
@@ -143,6 +144,23 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
 .yr input:focus{outline:3px solid var(--azul);outline-offset:2px}
 .rule-n{flex:1 1 100%;font-size:14px;color:var(--pizarra);max-width:64ch}
 .rule-n.bad{color:var(--rojo);font-weight:600}
+.rule-on{font-weight:700}
+/* datos publicados: la configuración solo se consulta */
+.ro .ed{display:none!important}
+.ro-note{border-left:6px solid var(--azul);padding:4px 0 4px 16px;margin-bottom:28px;color:var(--marino);font-weight:600;max-width:62ch}
+.opt input:disabled,.fld input:disabled{opacity:.55;cursor:not-allowed}
+/* paso Publicar */
+.fp{font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+.fld input.code{letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.acts.sub{margin:-6px 0 16px;font-size:15px}
+#s-pub>p{color:var(--pizarra);max-width:60ch;margin-bottom:18px}
+#s-pub .hint{margin-bottom:18px}
+.done{border-left:6px solid var(--azul);padding:2px 0 4px 20px;margin-bottom:34px;max-width:640px}
+.done .big{font-size:20px;font-weight:800;margin-bottom:12px}
+.done .facts{max-width:520px;margin-bottom:18px}
+.how{list-style:decimal;margin:0 0 14px 1.3em;max-width:58ch}
+.how li{padding-left:4px;margin-bottom:8px}
+.how li::marker{font-weight:800;color:var(--azul)}
 .sq{border:0;background:none;color:var(--azul);width:36px;height:36px;display:grid;place-items:center;font-size:18px;box-shadow:inset 0 0 0 2px var(--pista)}
 .sq:hover{box-shadow:inset 0 0 0 2px var(--azul);background:var(--bruma)}
 .sq:disabled{opacity:.3;cursor:default;background:none;box-shadow:inset 0 0 0 2px var(--pista)}
@@ -174,6 +192,8 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
 .g-head .logo{height:calc(var(--u)*6.4);width:auto;flex:none}
 .g-title{flex:1;min-width:0;font-size:calc(var(--u)*2.3);font-weight:700;color:var(--pizarra);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-tools{display:flex;gap:calc(var(--u)*.4);align-self:flex-start}
+/* marca fija de la proyección cuando los datos no están publicados */
+.g-trial{flex:none;font-size:max(12px,calc(var(--u)*1.3));font-weight:800;line-height:1.1;color:#fff;background:var(--marino);padding:.45em .9em;white-space:nowrap}
 .tool{border:0;background:none;color:var(--pizarra);width:max(30px,calc(var(--u)*2.8));height:max(30px,calc(var(--u)*2.8));display:grid;place-items:center;font-size:max(16px,calc(var(--u)*1.5));transition:opacity .35s,background-color .15s}
 .tool:hover{background:var(--bruma);color:var(--azul)}
 .tool:disabled{opacity:.3;cursor:default}
@@ -372,6 +392,8 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
   table.pv{display:block;overflow-x:auto;white-space:nowrap}
   table.pv td{overflow-wrap:normal}
   .stage{--u:clamp(7px,2.3vw,12px);height:auto;min-height:100dvh;display:block;overflow:visible}
+  .g-head{flex-wrap:wrap}
+  .g-trial{order:9;flex:1 1 100%;text-align:center;margin-top:calc(var(--u)*-.4)}
   .g-bar{height:var(--t);padding-left:calc(var(--u)*1.4)}
   .g-rn{display:none}
   .bd-grid{grid-template-columns:minmax(0,1fr);font-size:calc(var(--u)*2)}
@@ -415,7 +437,7 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
     <img class="logo" alt="Grupo HTS" data-logo>
     <button class="btn ghost" data-act="to-home">Volver al inicio</button>
   </header>
-  <div class="sh-bar"><strong>Configurar la rifa</strong><span id="s-name"></span></div>
+  <div class="sh-bar"><strong id="s-bar">Configurar la rifa</strong><span id="s-name"></span></div>
   <div class="sh-body">
     <nav class="rail" aria-label="Pasos de la configuración">
       <div class="fold" aria-hidden="true"></div>
@@ -423,15 +445,16 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
       <div class="row rest" id="s-rest" aria-hidden="true"></div>
     </nav>
     <div class="pane" id="s-pane">
+      <p class="ro-note" id="s-ro" hidden>Estos son los datos publicados en la página. Aquí se consultan: para cambiarlos, quien administra la página publica un archivo nuevo. En este equipo solo se ajustan la animación y el sonido.</p>
       <section data-step="0" data-drop="emps">
         <h2>Empleados</h2>
-        <p class="lead">Sube un archivo de Excel o CSV, o pega las celdas copiadas desde Excel. Basta una columna con el nombre; el número de empleado, el área y la fecha de ingreso son opcionales. Con la fecha de ingreso, la app calcula la antigüedad para las rondas que pidan un mínimo.</p>
-        <div class="acts">
+        <p class="lead ed">Sube un archivo de Excel o CSV, o pega las celdas copiadas desde Excel. Basta una columna con el nombre; el número de empleado, el área y la fecha de ingreso son opcionales. Con la fecha de ingreso, la app calcula la antigüedad para las rondas que pidan un mínimo.</p>
+        <div class="acts ed">
           <button class="btn" data-act="file:emps">Subir archivo</button>
           <button class="btn ghost" data-act="paste:emps">Pegar lista</button>
           <button class="link" data-act="tpl:emps">Descargar plantilla</button>
         </div>
-        <div class="paste" id="paste-emps" hidden>
+        <div class="paste ed" id="paste-emps" hidden>
           <label class="sr" for="ta-emps">Lista de empleados</label>
           <textarea id="ta-emps" spellcheck="false" autocomplete="off" placeholder="Pega aquí las celdas copiadas de Excel o escribe un nombre por línea."></textarea>
           <div class="acts"><button class="btn" data-act="use:emps">Usar esta lista</button><button class="link" data-act="paste:emps">Cancelar</button></div>
@@ -441,13 +464,13 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
 
       <section data-step="1" data-drop="items" hidden>
         <h2>Premios</h2>
-        <p class="lead">Tres columnas: categoría, producto y cantidad. Cada categoría (pantallas, audífonos, air fryers) se sortea en su propia ronda.</p>
-        <div class="acts">
+        <p class="lead ed">Tres columnas: categoría, producto y cantidad. Cada categoría (pantallas, audífonos, air fryers) se sortea en su propia ronda.</p>
+        <div class="acts ed">
           <button class="btn" data-act="file:items">Subir archivo</button>
           <button class="btn ghost" data-act="paste:items">Pegar lista</button>
           <button class="link" data-act="tpl:items">Descargar plantilla</button>
         </div>
-        <div class="paste" id="paste-items" hidden>
+        <div class="paste ed" id="paste-items" hidden>
           <label class="sr" for="ta-items">Lista de premios</label>
           <textarea id="ta-items" spellcheck="false" autocomplete="off" placeholder="Pantallas, Pantalla de 55 pulgadas, 2&#10;Audífonos, Audífonos inalámbricos, 8&#10;Air fryers, Air fryer de 4 litros, 6"></textarea>
           <div class="acts"><button class="btn" data-act="use:items">Usar esta lista</button><button class="link" data-act="paste:items">Cancelar</button></div>
@@ -457,12 +480,12 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
 
       <section data-step="2" hidden>
         <h2>Rondas</h2>
-        <p class="lead">Cada categoría de premios es una ronda. Se sortean de arriba hacia abajo; cambia el orden con las flechas. En cada ronda puedes pedir una antigüedad mínima: quien tenga menos no entra al sorteo de esa ronda, pero sí a los demás. Se calcula con la fecha de ingreso, al día del sorteo; quien no la traiga en la lista sí participa.</p>
+        <p class="lead ed">Cada categoría de premios es una ronda. Se sortean de arriba hacia abajo; cambia el orden con las flechas. En cada ronda puedes pedir una antigüedad mínima: quien tenga menos no entra al sorteo de esa ronda, pero sí a los demás. Se calcula con la fecha de ingreso, al día del sorteo; quien no la traiga en la lista sí participa.</p>
         <ol id="rounds-list"></ol>
       </section>
 
       <section data-step="3" hidden>
-        <h2>Reglas y seguridad</h2>
+        <h2 id="s-rules">Reglas y seguridad</h2>
         <label class="fld"><span>Nombre del evento</span><input id="f-title" type="text" maxlength="60" autocomplete="off" spellcheck="false"></label>
         <h3>Sorteo</h3>
         <label class="opt"><input type="checkbox" id="o-once"><span><b>Cada persona gana una sola vez</b><small>Si lo desactivas, alguien puede ganar en rondas distintas, pero nunca dos veces en la misma.</small></span></label>
@@ -476,10 +499,18 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
             <label><input type="radio" name="secs" value="7.5"><span>Con suspenso</span></label>
           </div>
         </div>
-        <h3>Contraseña</h3>
-        <div id="s-pass"></div>
+        <div class="ed">
+          <h3>Contraseña de la preparación</h3>
+          <div id="s-pass"></div>
+        </div>
         <h3>Teclas durante la proyección</h3>
         <p class="keys"><kbd>Espacio</kbd> sortea y avanza, las <kbd>flechas</kbd> izquierda y derecha cambian de ronda, <kbd>R</kbd> repite el sorteo si la persona no está, <kbd>F</kbd> pone la pantalla completa y <kbd>M</kbd> silencia.</p>
+      </section>
+
+      <section data-step="4" class="ed" hidden>
+        <h2>Publicar</h2>
+        <p class="lead">Publicar deja los datos en la página, cifrados. A partir de ahí la rifa oficial solo se hace con ellos: en la página nadie puede cargar ni cambiar listas, y solo quien administra el sitio puede reemplazarlos o borrarlos.</p>
+        <div id="s-pub"></div>
       </section>
 
       <div class="pane-nav" id="s-nav"></div>
@@ -493,6 +524,7 @@ table.pv .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0
   <header class="g-head">
     <img class="logo" alt="Grupo HTS" data-logo>
     <p class="g-title" id="g-title"></p>
+    <p class="g-trial" id="g-trial" hidden>Ensayo: datos sin publicar</p>
     <nav class="g-tools" aria-label="Controles">
       <button class="tool" data-act="to-home" title="Inicio" aria-label="Volver al inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></button>
       <button class="tool" data-act="to-results" title="Todos los ganadores" aria-label="Ver todos los ganadores"><svg class="i" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><rect x="4" y="4.5" width="3" height="3"/><rect x="4" y="10.5" width="3" height="3"/><rect x="4" y="16.5" width="3" height="3"/></svg></button>
@@ -946,9 +978,10 @@ function mapItems(rows) {
 }
 
 /* ---------- estado y guardado ---------- */
-/* La rifa vive solo en este navegador: la página no tiene servidor ni envía nada.
-   Con contraseña se guarda cifrada (AES-GCM, clave derivada con PBKDF2-SHA-256);
-   sin contraseña queda en claro en el almacenamiento local del navegador. */
+/* Hay dos formas de usar la página. La rifa oficial sale de los datos publicados: un archivo cifrado que vive
+   en el sitio junto a la página (ver «datos publicados», más abajo). La preparación es donde quien administra
+   carga las listas y crea ese archivo; vive solo en su navegador, con contraseña opcional (AES-GCM, clave
+   derivada con PBKDF2-SHA-256), y lo que se sortee ahí es un ensayo. La página no envía nada a ningún lado. */
 const KEY = 'rifa-grupo-hts/v2', OLD_KEY = 'rifa-grupo-hts/v1', ITER = 600000;
 const fresh = () => ({ title: 'Rifa Grupo HTS', emps: [], items: [], rounds: [], wins: [], opts: { once: true, secs: 4.5, sound: true, motion: true }, cur: 0, pick: null, view: 'home', demo: false, createdAt: Date.now() });
 const hydrate = d => Object.assign(fresh(), d, { opts: Object.assign(fresh().opts, d.opts || {}) });
@@ -960,6 +993,113 @@ const hasCrypto = !!(window.crypto && window.crypto.subtle);
 const te = new TextEncoder();
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+
+/* ---------- datos publicados ---------- */
+/* La rifa oficial sale de un archivo cifrado, rifa-datos.json, que vive junto a esta página en el sitio.
+   Solo quien administra el sitio puede subirlo, cambiarlo o borrarlo: desde la página no se cargan listas
+   para la rifa oficial. Este navegador guarda, cifrados con la misma clave, los ganadores y una copia del
+   archivo para poder abrir la rifa si falla la conexión. */
+const PUB_FILE = 'rifa-datos.json', PUB_ITER = 1200000, PUB_COPY = 'rifa-grupo-hts/pub-copia', PUB_PROG = 'rifa-grupo-hts/pub-sorteo/', GRACE = 12 * 3600 * 1000;
+let PUB = null;        /* datos publicados que encontró la página: { iter, salt, iv, ct, fp, offline, gone, bad, at } */
+let pubOpen = false;   /* la rifa abierta sale de los datos publicados: no se puede editar */
+let prep = false;      /* quien administra pidió preparar datos (dirección terminada en #preparar) */
+let probe = 'local';   /* resultado de buscar el archivo: ok, none, unknown, bad o local (página abierta desde el disco) */
+const official = () => pubOpen || (!!PUB && !prep);
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* sin almacenamiento */ } };
+const progKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(PUB_PROG) === 0) out.push(k); } } catch (e) { /* sin almacenamiento */ } return out; };
+const fpText = fp => fp ? fp.replace(/(.{4})(?=.)/g, '$1-') : 'no disponible';
+const PW_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';      /* sin i, l, o, 0 ni 1, que se confunden al copiarlas */
+const genPass = () => { let s = ''; for (let i = 0; i < 12; i++) s += (i && i % 4 === 0 ? '-' : '') + PW_ABC[randInt(PW_ABC.length)]; return s; };
+
+/* Revisa que un texto sea un archivo de datos de esta app y devuelve sus partes; null si no lo es. */
+function readEnv(text) {
+  try {
+    if (typeof text !== 'string' || !text || text.length > 3e7) return null;
+    const o = JSON.parse(text);
+    if (!o || o.app !== 'rifa-grupo-hts' || o.v !== 1 || !o.kdf || !o.enc) return null;
+    const iter = o.kdf.iter, salt = unb64(o.kdf.salt), iv = unb64(o.enc.iv), ct = unb64(o.enc.ct);
+    if (!Number.isInteger(iter) || iter < 100000 || iter > 5000000 || salt.length < 16 || iv.length !== 12 || ct.length < 32) return null;
+    return { iter, salt, iv, ct };
+  } catch (e) { return null; }
+}
+/* Huella de los datos publicados: unos caracteres que cambian si cambia un solo dato del archivo.
+   Sirve para comprobar que la página sortea con el archivo que subió quien la administra. */
+async function fingerprint(env) {
+  if (!hasCrypto) return '';
+  const head = te.encode(env.iter + '|'), all = new Uint8Array(head.length + env.salt.length + env.iv.length + env.ct.length);
+  all.set(head); all.set(env.salt, head.length); all.set(env.iv, head.length + env.salt.length); all.set(env.ct, head.length + env.salt.length + env.iv.length);
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', all));
+  return Array.from(h.subarray(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+}
+function forgetPublished() { lsDel(PUB_COPY); progKeys().forEach(lsDel); }
+/* Busca el archivo de datos en el sitio. Si no se puede descargar, usa la copia cifrada que guardó este navegador. */
+async function findPublished() {
+  if (!/^https?:$/.test(location.protocol)) return { state: 'local' };
+  let text = null, status = 0;
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+    const res = await fetch(PUB_FILE, { cache: 'no-store', credentials: 'same-origin', signal: ctl.signal });
+    status = res.status;
+    if (res.ok) text = await res.text();
+    clearTimeout(t);
+  } catch (e) { text = null; status = 0; }
+  const page = text !== null && text.trim().charAt(0) === '<';      /* una página de error en lugar del archivo */
+  const env = text !== null && !page ? readEnv(text) : null;
+  const as = async (e, more) => Object.assign(e, { state: 'ok', fp: await fingerprint(e), offline: false, gone: false, bad: false, at: 0 }, more);
+  if (env) {
+    try { localStorage.setItem(PUB_COPY, text); } catch (e) { /* sin copia */ }
+    return as(env, {});
+  }
+  const copy = readEnv(lsGet(PUB_COPY) || '');
+  if (status === 404 || status === 410 || page) {
+    /* Los datos se quitaron del sitio: lo que quedó en este navegador también se borra. La excepción es un
+       sorteo con ganadores de las últimas horas, para que en plena rifa no se pierda nada por un archivo
+       borrado por error; pasado ese tiempo se borra solo. */
+    const recent = progKeys().some(k => { try { const p = JSON.parse(lsGet(k)); return p.n > 0 && Date.now() - p.savedAt < GRACE; } catch (e) { return false; } });
+    if (copy && recent) return as(copy, { offline: true, gone: true });
+    const had = !!lsGet(PUB_COPY) || progKeys().length > 0;
+    forgetPublished();
+    return { state: 'none', cleaned: had };
+  }
+  if (copy) return as(copy, { offline: true, bad: text !== null });
+  return { state: text !== null ? 'bad' : 'unknown' };
+}
+/* Abre los datos publicados con la contraseña y les suma el sorteo guardado en este navegador. */
+async function openPublished(pass) {
+  const key = await deriveKey(pass, PUB.salt, PUB.iter);
+  const dec = async (iv, ct) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct)));
+  let def;
+  try { def = await dec(PUB.iv, PUB.ct); } catch (e) { return false; }      /* contraseña equivocada, o archivo alterado: el descifrado no cuadra */
+  if (!def || def.kind !== 'rifa-publicada' || !Array.isArray(def.emps) || !Array.isArray(def.items) || !Array.isArray(def.rounds)) return false;
+  let p = {};
+  try { const raw = JSON.parse(lsGet(PUB_PROG + PUB.fp)); p = await dec(unb64(raw.iv), unb64(raw.ct)) || {}; } catch (e) { p = {}; }
+  const o = def.opts || {}, po = p.opts || {};
+  S = hydrate({ title: def.title || 'Rifa', emps: def.emps, items: def.items, rounds: def.rounds, demo: !!def.demo, createdAt: def.publishedAt || Date.now(),
+    /* las reglas del sorteo son las publicadas; animación y sonido se pueden ajustar en el equipo que proyecta */
+    opts: { once: o.once !== false, secs: +po.secs || +o.secs || 4.5, sound: po.sound !== undefined ? !!po.sound : o.sound !== false, motion: po.motion !== undefined ? !!po.motion : o.motion !== false },
+    wins: Array.isArray(p.wins) ? p.wins : [], cur: p.cur | 0, pick: p.pick || null, view: p.view === 'stage' || p.view === 'results' ? p.view : 'home' });
+  K = { key }; pubOpen = true; PUB.at = def.publishedAt || 0;
+  return true;
+}
+/* Resumen corto de lo que se publicaría, para saber si los datos cambiaron desde el último archivo creado. */
+function defSig() {
+  const s = JSON.stringify([S.title, S.emps, S.items, S.rounds, !!S.opts.once]);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return s.length + '.' + (h >>> 0).toString(36);
+}
+/* Crea el archivo cifrado con las listas, las rondas y las reglas. Los ganadores de los ensayos no van. */
+async function buildPublication(pass) {
+  const salt = rnd(16), iv = rnd(12), key = await deriveKey(pass, salt, PUB_ITER);
+  const def = { kind: 'rifa-publicada', title: S.title, publishedAt: Date.now(), emps: S.emps, items: S.items, rounds: S.rounds,
+    opts: { once: !!S.opts.once, secs: S.opts.secs, sound: !!S.opts.sound, motion: S.opts.motion !== false }, demo: !!S.demo };
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(def))));
+  const text = JSON.stringify({ app: 'rifa-grupo-hts', v: 1, nota: 'Datos de la rifa, cifrados con AES-256-GCM. Sin la contraseña no se pueden leer.',
+    kdf: { alg: 'PBKDF2-SHA-256', iter: PUB_ITER, salt: b64(salt) }, enc: { alg: 'AES-256-GCM', iv: b64(iv), ct: b64(ct) } }, null, 1) + '\n';
+  return { text, fp: await fingerprint({ iter: PUB_ITER, salt, iv, ct }), at: def.publishedAt };
+}
 
 const validWins = () => S.wins.filter(w => !w.void);
 const itemsOf = rk => S.items.filter(i => i.rk === rk);
@@ -1038,6 +1178,18 @@ async function newKey(pass) {
 function storeFailed() { canStore = false; if (view === 'home') renderHome(); }
 function save() {
   if (!canStore || !S) return;
+  if (pubOpen) {
+    /* de la rifa publicada solo se guarda el sorteo: ganadores, ronda en curso y ajustes de proyección */
+    const json = JSON.stringify({ wins: S.wins, cur: S.cur, pick: S.pick, view: S.view, opts: { secs: S.opts.secs, sound: S.opts.sound, motion: S.opts.motion } });
+    const gen = storeGen, k = K, name = PUB_PROG + PUB.fp, n = S.wins.length;
+    saving = saving.then(async () => {
+      if (gen !== storeGen) return;
+      const iv = rnd(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, te.encode(json)));
+      if (gen !== storeGen) return;
+      localStorage.setItem(name, JSON.stringify({ v: 1, savedAt: Date.now(), n, iv: b64(iv), ct: b64(ct) }));
+    }).catch(storeFailed);
+    return;
+  }
   const json = JSON.stringify(S), gen = storeGen, k = K;
   if (!k) {
     try { localStorage.setItem(KEY, '{"v":2,"enc":false,"savedAt":' + Date.now() + ',"data":' + json + '}'); } catch (e) { storeFailed(); }
@@ -1063,6 +1215,7 @@ async function unlock(pass) {
 /* Bloquear: se espera a que termine de guardarse cifrada y se recarga la página, para que
    no quede nada de la rifa en memoria ni en las pantallas ocultas. */
 async function lock() {
+  if (pubOpen) { await saving; return true; }
   if (!K) return false;
   await saving;
   let env = null;
@@ -1075,16 +1228,19 @@ function reloadWith(note) {
 }
 function wipe() {
   storeGen++;
-  try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* sin almacenamiento */ }
-  S = null; K = null; stored = null;
+  if (official()) forgetPublished();      /* el sorteo y la copia cifrada; los datos publicados solo se borran en el sitio */
+  else { try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* sin almacenamiento */ } }
+  S = null; K = null; stored = null; pubOpen = false;
 }
 async function createRaffle(title, pass) {
+  if (pubOpen) return;
   const k = pass ? await newKey(pass) : null;
   storeGen++;
   S = fresh(); S.title = title; K = k; stored = null;
   save();
 }
 async function setPassword(pass) {
+  if (pubOpen) return;
   const k = pass ? await newKey(pass) : null;
   storeGen++; K = k; save();
 }
@@ -1125,6 +1281,7 @@ function demoGuard() {
   return true;
 }
 async function importEmps(rows) {
+  if (pubOpen) return;
   const r = mapEmps(rows);
   if (!r.list.length) return toast('No se encontraron nombres. Revisa que la lista tenga una columna con el nombre de cada persona.', true);
   let how = 'replace';
@@ -1153,6 +1310,7 @@ async function importEmps(rows) {
   } else toast(msg.trim());
 }
 async function importItems(rows) {
+  if (pubOpen) return;
   const r = mapItems(rows);
   if (!r.items.length) return toast('No se encontraron premios. La lista necesita al menos una columna con la categoría o el producto.', true);
   if (validWins().length) {
@@ -1166,11 +1324,12 @@ async function importItems(rows) {
   toast(`${plural(totalPrizes(), 'premio', 'premios')} en ${plural(S.rounds.length, 'ronda', 'rondas')}.`);
 }
 async function takeFile(file, kind) {
-  if (!file || !S || demoGuard()) return;
+  if (!file || !S || pubOpen || demoGuard()) return;
   try { const rows = await fileToRows(file, kind === 'emps'); await (kind === 'emps' ? importEmps : importItems)(rows); }
   catch (e) { toast(e instanceof Aviso ? e.message : 'No se pudo leer el archivo. Prueba a guardarlo como CSV o a pegar las celdas.', true); }
 }
 async function loadDemo() {
+  if (pubOpen) return;
   const N = ['Ana', 'Luis', 'María', 'Carlos', 'Fernanda', 'Jorge', 'Daniela', 'Miguel', 'Paola', 'Ricardo', 'Sofía', 'Héctor', 'Valeria', 'Raúl', 'Gabriela', 'Óscar', 'Mariana', 'Iván', 'Lucía', 'Sergio', 'Karla', 'Andrés', 'Mónica', 'Eduardo'];
   const A = ['Hernández', 'García', 'Martínez', 'López', 'González', 'Rodríguez', 'Pérez', 'Sánchez', 'Ramírez', 'Cruz', 'Flores', 'Gómez', 'Morales', 'Vázquez', 'Jiménez', 'Reyes', 'Torres', 'Díaz', 'Mendoza', 'Aguilar', 'Ortiz', 'Castillo', 'Chávez', 'Ruiz'];
   const D = ['Operaciones', 'Ventas', 'Finanzas', 'Recursos Humanos', 'Sistemas', 'Logística', 'Compras', 'Calidad'];
@@ -1190,64 +1349,135 @@ async function loadDemo() {
 let view = 'home', homeMode = 'menu';
 const mrow = (cls, act, t, d, off) => `<div class="row ${cls}"><button class="mopt" data-act="${act}"${off ? ' disabled' : ''}><b>${esc(t)}</b><small>${esc(d)}</small></button></div>`;
 function whereNote() {
+  if (official()) return '<h2>Dónde están los datos</h2><p><b>En la página, cifrados.</b> Las listas salen del archivo publicado: desde aquí no se pueden cargar ni cambiar.</p>' +
+    (canStore ? '<p>Este navegador solo guarda, también cifrados, los ganadores y una copia del archivo por si falla la conexión.</p>'
+              : '<p><b>Aquí no se pueden guardar datos:</b> los ganadores se pierden al cerrar o recargar la página.</p>');
   return '<h2>Dónde están los datos</h2>' + (canStore
-    ? '<p><b>Solo en este navegador.</b> La página no envía las listas a ningún servidor: quien la abra desde otro equipo la verá vacía.</p>'
-    : '<p><b>Solo en esta pestaña.</b> Aquí no se pueden guardar datos: la rifa se pierde al cerrar o recargar la página.</p>');
+    ? '<p><b>En este navegador, mientras los preparas.</b> Para que queden en la página hay que publicarlos: se cifran y se suben como un archivo junto a la página.</p>'
+    : '<p><b>Solo en esta pestaña.</b> Aquí no se pueden guardar datos: lo que prepares se pierde al cerrar o recargar la página.</p>');
+}
+/* Lo que debe saber quien prepara: que esto es un ensayo y qué hay publicado en la página. */
+function prepNote() {
+  return '<h2>Preparación</h2><p>Aquí se cargan las listas y se crea el archivo cifrado que se publica. <b>Lo que se sortee aquí es un ensayo</b> y sale marcado así.</p>' +
+    (PUB ? `<p>En la página hay datos publicados, con huella <b>${fpText(PUB.fp)}</b>. <button class="link" data-act="prep-off">Abrir la rifa publicada</button></p>`
+      : probe === 'unknown' ? '<p><b>No se pudo comprobar si hay datos publicados:</b> falló la conexión. <button class="link" data-act="retry">Reintentar</button></p>'
+      : probe === 'bad' ? '<p><b>El archivo publicado no se pudo leer.</b> Vuelve a crearlo y súbelo de nuevo.</p>'
+      : probe === 'local' ? '<p>La página está abierta desde un archivo de este equipo, no desde el sitio: sirve para preparar y ensayar.</p>'
+      : '<p>En la página todavía no hay datos publicados.</p>');
 }
 function renderHome() {
   const main = $('#h-main'), side = $('#h-side'), title = $('#h-title'), state = $('#h-state');
+  if (!S && PUB && !prep) return renderPubLock(main, side, title, state);
   if (homeMode === 'new') return renderNew(main, side, title, state);
   if (!S && stored) return renderLock(main, side, title, state);
+  if (!S && !prep && (probe === 'unknown' || probe === 'bad')) return renderTrouble(main, side, title, state);
   if (!S) {
-    title.textContent = 'Inicio'; state.textContent = '';
-    main.innerHTML = mrow('main', 'new', 'Crear nueva rifa', 'Ponle nombre y contraseña. Después cargas los empleados y los premios.') +
+    title.textContent = 'Preparar la rifa'; state.textContent = '';
+    main.innerHTML = mrow('main', 'new', 'Crear nueva rifa', 'Ponle nombre y contraseña. Después cargas los empleados y los premios, y los publicas.') +
       mrow('', 'demo', 'Ver una demostración', 'Una rifa con personas y premios inventados, para conocer cómo funciona.');
-    side.innerHTML = whereNote() + '<p>Al crear una rifa con contraseña, las listas se guardan cifradas.</p>';
+    side.innerHTML = prepNote() + whereNote();
     return;
   }
   const E = S.emps.length, P = totalPrizes(), W = validWins().length, R = S.rounds.length, ready = E > 0 && P > 0, done = P > 0 && W >= P;
   title.textContent = S.title;
-  state.textContent = S.demo ? 'Demostración con datos inventados' : K ? 'Protegida con contraseña' : 'Sin contraseña';
-  const goT = W ? (done ? 'Ver la rifa terminada' : 'Continuar rifa') : 'Iniciar rifa';
+  const facts = extra => `<dl class="facts"><dt>Personas</dt><dd>${fmt(E)}</dd><dt>Premios</dt><dd>${P ? `${fmt(P)} en ${plural(R, 'ronda', 'rondas')}` : '0'}</dd><dt>Sorteados</dt><dd>${fmt(W)} de ${fmt(P)}</dd>${ruled().length ? `<dt>Requisitos</dt><dd>${ruled().map(r => `${esc(r.name)}: ${tenText(r.min)} o más`).join('<br>')}</dd>` : ''}${extra}</dl>`;
+  if (pubOpen) {
+    state.textContent = 'Datos publicados';
+    const goT = W ? (done ? 'Ver la rifa terminada' : 'Continuar rifa') : 'Iniciar rifa';
+    const goD = done ? `Se ${P === 1 ? 'sorteó el premio' : 'sortearon los ' + fmt(P) + ' premios'}. Abre la proyección para repasar las rondas.`
+      : W ? `Van ${fmt(W)} de ${plural(P, 'premio', 'premios')}. Abre la proyección y sigue sorteando.`
+      : 'Abre la proyección y sortea ronda por ronda.';
+    main.innerHTML = mrow('main', 'start', goT, goD, !ready) +
+      mrow('', 'to-results', 'Ver ganadores', W ? `${plural(W, 'ganador', 'ganadores')} hasta ahora, por ronda. Se pueden descargar o imprimir.` : 'La lista por ronda aparece aquí después del primer sorteo.', !W) +
+      '<div class="row gap" aria-hidden="true"></div>' +
+      (W ? mrow('sm', 'reset', 'Reiniciar el sorteo', 'Borra los ganadores. Úsalo después de un ensayo con los datos publicados.') : '') +
+      mrow('sm', 'to-setup', 'Ver la configuración', 'Listas, rondas y reglas publicadas. Aquí solo se ajustan la animación y el sonido.') +
+      mrow('sm', 'lock', 'Bloquear', 'Cierra la rifa. Para volver a entrar pide la contraseña.') +
+      mrow('sm', 'wipe', 'Borrar el sorteo de este navegador', 'Quita los ganadores y la copia cifrada guardados aquí. Los datos publicados siguen en la página.');
+    const when = PUB.at ? dateText(new Date(PUB.at - new Date(PUB.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) : '';
+    side.innerHTML = '<h2>Estado de la rifa</h2>' + facts(`${when ? `<dt>Publicados</dt><dd>${when}</dd>` : ''}<dt>Huella</dt><dd class="fp">${fpText(PUB.fp)}</dd><dt>Guardado</dt><dd>${canStore ? 'Cifrado' : 'Solo en memoria'}</dd>`) +
+      (PUB.gone ? '<p><b>Los datos ya no están publicados en la página.</b> Esta rifa sigue abierta con la copia cifrada de este navegador; al terminar, descarga los ganadores y borra el sorteo.</p>'
+        : PUB.bad ? '<p><b>El archivo publicado no se pudo leer.</b> Se usa la copia cifrada que guardó este navegador.</p>'
+        : PUB.offline ? '<p><b>Sin conexión.</b> Se usa la copia cifrada que guardó este navegador.</p>' : '') +
+      whereNote() + '<p>La huella identifica los datos publicados: quien administra la página puede comprobar que es la del archivo que subió.</p>';
+    return;
+  }
+  state.textContent = 'Preparación' + (S.demo ? ', con datos inventados' : K ? ', con contraseña' : ', sin contraseña');
+  const goT = W ? (done ? 'Ver el ensayo terminado' : 'Continuar el ensayo') : 'Ensayar la rifa';
   const goD = !ready ? 'Disponible cuando estén cargados los empleados y los premios.'
-    : done ? `Se ${P === 1 ? 'sorteó el premio' : 'sortearon los ' + fmt(P) + ' premios'}. Abre la proyección para repasar las rondas.`
+    : done ? `Se ${P === 1 ? 'sorteó el premio' : 'sortearon los ' + fmt(P) + ' premios'} del ensayo. Abre la proyección para repasar las rondas.`
     : W ? `Van ${fmt(W)} de ${plural(P, 'premio', 'premios')}. Abre la proyección y sigue sorteando.`
-    : 'Abre la proyección y sortea ronda por ronda.' + (S.opts.once && P > E ? ` Hay más premios que personas: sobrarán ${fmt(P - E)}.` : '');
+    : 'Prueba el sorteo con estos datos. La rifa oficial se hace con los datos publicados.' + (S.opts.once && P > E ? ` Hay más premios que personas: sobrarán ${fmt(P - E)}.` : '');
   const cfD = ready ? 'Empleados, premios, orden de las rondas, reglas y contraseña.' : !E && !P ? 'Empieza aquí: carga la lista de empleados y la de premios.' : !E ? 'Falta la lista de empleados.' : 'Falta la lista de premios.';
-  let h = ready ? mrow('main', 'start', goT, goD) + mrow('', 'to-setup', 'Configurar la rifa', cfD)
-                : mrow('main', 'to-setup', 'Configurar la rifa', cfD) + mrow('', 'start', 'Iniciar rifa', goD, true);
-  h += mrow('', 'to-results', 'Ver ganadores', W ? `${plural(W, 'ganador', 'ganadores')} hasta ahora, por ronda. Se pueden descargar o imprimir.` : 'La lista por ronda aparece aquí después del primer sorteo.', !W);
+  const pbD = !ready ? 'Disponible cuando estén cargados los empleados y los premios.' : 'Crea el archivo cifrado con estos datos para subirlo junto a la página.';
+  let h = ready ? mrow('main', 'to-pub', 'Publicar', pbD) + mrow('', 'to-setup', 'Configurar la rifa', cfD) + mrow('', 'start', goT, goD)
+                : mrow('main', 'to-setup', 'Configurar la rifa', cfD) + mrow('', 'to-pub', 'Publicar', pbD, true) + mrow('', 'start', goT, goD, true);
+  h += mrow('', 'to-results', 'Ver ganadores del ensayo', W ? `${plural(W, 'ganador', 'ganadores')} hasta ahora, por ronda.` : 'La lista por ronda aparece aquí después del primer sorteo.', !W);
   h += '<div class="row gap" aria-hidden="true"></div>';
-  if (W) h += mrow('sm', 'reset', 'Reiniciar el sorteo', 'Borra los ganadores y conserva las listas. Úsalo después de un ensayo.');
+  if (W) h += mrow('sm', 'reset', 'Reiniciar el sorteo', 'Borra los ganadores del ensayo y conserva las listas.');
   if (S.demo) h += mrow('sm', 'new', 'Crear mi rifa', 'Sal de la demostración y empieza con tus propias listas.') + mrow('sm', 'wipe', 'Salir de la demostración', 'Quita de este equipo los datos inventados.');
   else {
-    h += mrow('sm', 'new', 'Nueva rifa', 'Empieza de cero. Reemplaza a la rifa actual.') + mrow('sm', 'wipe', 'Borrar datos de este equipo', 'Elimina las listas y los ganadores guardados en este navegador.');
-    if (K) h += mrow('sm', 'lock', 'Bloquear', 'Cierra la rifa. Para volver a entrar pide la contraseña.');
+    h += mrow('sm', 'new', 'Nueva rifa', 'Empieza de cero. Reemplaza a la rifa actual.') + mrow('sm', 'wipe', 'Borrar datos de este equipo', 'Elimina las listas y los ganadores del ensayo guardados en este navegador.');
+    if (K) h += mrow('sm', 'lock', 'Bloquear', 'Cierra la preparación. Para volver a entrar pide la contraseña.');
   }
   main.innerHTML = h;
-  let s = `<h2>Estado de la rifa</h2><dl class="facts"><dt>Personas</dt><dd>${fmt(E)}</dd><dt>Premios</dt><dd>${P ? `${fmt(P)} en ${plural(R, 'ronda', 'rondas')}` : '0'}</dd><dt>Sorteados</dt><dd>${fmt(W)} de ${fmt(P)}</dd>${ruled().length ? `<dt>Requisitos</dt><dd>${ruled().map(r => `${esc(r.name)}: ${tenText(r.min)} o más`).join('<br>')}</dd>` : ''}<dt>Guardado</dt><dd>${!canStore ? 'Solo en memoria' : K ? 'Cifrado' : 'Sin cifrar'}</dd></dl>` + whereNote();
+  let s = '<h2>Estado de la preparación</h2>' + facts(`<dt>Guardado</dt><dd>${!canStore ? 'Solo en memoria' : K ? 'Cifrado' : 'Sin cifrar'}</dd>`) + prepNote() + whereNote();
   if (S.demo) s += '<p>Esta demostración no contiene datos reales.</p>';
   else if (canStore) {
-    s += K ? '<p>Se guardan <b>cifradas con tu contraseña</b>. Sin ella no se pueden leer, ni siquiera desde este equipo.</p>'
-           : `<p><b>Esta rifa no tiene contraseña.</b> Cualquiera que use este equipo puede abrirla.${hasCrypto ? ' <button class="link" data-act="pass-go">Poner contraseña</button>' : ''}</p>`;
-    s += '<p>Al terminar el evento, descarga los ganadores y usa «Borrar datos de este equipo».</p>';
+    s += K ? '<p>La preparación se guarda <b>cifrada con tu contraseña</b>. Sin ella no se puede leer, ni siquiera desde este equipo.</p>'
+           : `<p><b>Esta preparación no tiene contraseña.</b> Cualquiera que use este equipo puede abrirla.${hasCrypto ? ' <button class="link" data-act="pass-go">Poner contraseña</button>' : ''}</p>`;
+    s += '<p>Cuando los datos ya estén publicados, usa «Borrar datos de este equipo» para no dejar aquí las listas.</p>';
   }
   side.innerHTML = s;
 }
+/* No se supo si hay datos publicados (falló la conexión) o el archivo no se pudo leer: se dice claro,
+   en lugar de mostrar la preparación como si no hubiera rifa. */
+function renderTrouble(main, side, title, state) {
+  const bad = probe === 'bad';
+  title.textContent = bad ? 'Archivo ilegible' : 'Sin conexión'; state.textContent = '';
+  main.innerHTML = `<div class="row"><div class="form">
+      <h2>${bad ? 'Los datos publicados no se pudieron leer' : 'No se pudo comprobar si hay datos publicados'}</h2>
+      <p>${bad ? `En la página hay un archivo ${PUB_FILE}, pero está dañado o no es de esta rifa. Quien administra la página tiene que crearlo de nuevo y volver a subirlo.` : 'Falló la conexión con la página. Revisa el internet de este equipo y vuelve a intentarlo.'}</p>
+      <div class="acts"><button class="btn" data-act="retry">Reintentar</button></div>
+    </div></div><div class="row gap" aria-hidden="true"></div>` +
+    mrow('sm', 'prep-on', 'Preparar datos', 'Para quien administra la página: cargar listas y crear el archivo cifrado. Lo que se sortee ahí es un ensayo.');
+  side.innerHTML = whereNote();
+}
+/* Rifa publicada: pide la contraseña. Desde aquí no hay forma de cargar otras listas. */
+function renderPubLock(main, side, title, state) {
+  title.textContent = 'Rifa publicada'; state.textContent = 'Datos cifrados';
+  main.innerHTML = `<div class="row"><form class="form" id="f-publock" autocomplete="off">
+      <h2>Escribe la contraseña</h2>
+      <p>Los datos de esta rifa están publicados en la página, cifrados. Con la contraseña se abren para sortear; aquí no se pueden cargar ni cambiar listas.</p>
+      <p class="hint">Huella de los datos: <b class="fp">${fpText(PUB.fp)}</b></p>
+      ${PUB.gone ? '<p class="warn">Los datos ya no están publicados en la página. En este navegador queda la copia cifrada de un sorteo reciente: ábrela para descargar los ganadores, o bórrala.</p>'
+        : PUB.bad ? '<p class="warn">El archivo publicado no se pudo leer. Se usa la copia cifrada que este navegador guardó la última vez.</p>'
+        : PUB.offline ? '<p class="warn">Sin conexión con la página. Se usa la copia cifrada que este navegador guardó la última vez.</p>' : ''}
+      ${hasCrypto ? '' : '<p class="warn">Este navegador no puede descifrar los datos desde esta dirección. Abre la página por https.</p>'}
+      <label class="fld"><span>Contraseña</span><input type="password" id="pl-pass" autocomplete="off"></label>
+      <p class="err" id="pl-err" role="alert"></p>
+      <div class="acts"><button class="btn" type="submit"${hasCrypto ? '' : ' disabled'}>Abrir la rifa</button></div>
+    </form></div><div class="row gap" aria-hidden="true"></div>` +
+    (PUB.gone || lsGet(PUB_PROG + PUB.fp) ? mrow('sm', 'wipe', 'Borrar el sorteo de este navegador', 'Quita los ganadores y la copia cifrada guardados aquí, sin abrirlos.') : '') +
+    mrow('sm', 'prep-on', 'Preparar datos', 'Para quien administra la página: cargar listas y crear el archivo cifrado. Lo que se sortee ahí es un ensayo.');
+  side.innerHTML = whereNote() + '<p>Solo quien administra la página puede cambiar o borrar los datos publicados.</p>';
+  const i = $('#pl-pass'); if (i) i.focus();
+}
 function renderLock(main, side, title, state) {
-  title.textContent = 'Rifa protegida'; state.textContent = 'Cifrada con contraseña';
+  title.textContent = 'Preparación protegida'; state.textContent = 'Cifrada con contraseña';
   const when = stored.savedAt ? new Date(stored.savedAt).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) : '';
   main.innerHTML = `<div class="row"><form class="form" id="f-lock" autocomplete="off">
       <h2>Escribe la contraseña</h2>
-      <p>Hay una rifa guardada en este equipo. Está cifrada: sin la contraseña no se puede leer.</p>
+      <p>Hay una rifa en preparación guardada en este equipo. Está cifrada: sin la contraseña no se puede leer.</p>
       ${when ? `<p class="hint">Último uso: ${esc(when)}</p>` : ''}
       ${hasCrypto ? '' : '<p class="warn">Este navegador no puede descifrarla desde esta dirección. Abre la página por https.</p>'}
       <label class="fld"><span>Contraseña</span><input type="password" id="lk-pass" autocomplete="off"></label>
       <p class="err" id="lk-err" role="alert"></p>
       <div class="acts"><button class="btn" type="submit"${hasCrypto ? '' : ' disabled'}>Abrir rifa</button></div>
     </form></div><div class="row gap" aria-hidden="true"></div>` +
-    mrow('sm', 'wipe', 'Borrar la rifa guardada', 'Si la contraseña se olvidó no hay forma de recuperarla: solo queda borrar y empezar de nuevo.');
-  side.innerHTML = whereNote();
+    mrow('sm', 'wipe', 'Borrar la rifa guardada', 'Si la contraseña se olvidó no hay forma de recuperarla: solo queda borrar y empezar de nuevo.') +
+    (PUB ? mrow('sm', 'prep-off', 'Abrir la rifa publicada', 'Sal de la preparación y abre los datos que están en la página.') : '');
+  side.innerHTML = prepNote() + whereNote();
   const i = $('#lk-pass'); if (i) i.focus();
 }
 function renderNew(main, side, title, state) {
@@ -1259,7 +1489,7 @@ function renderNew(main, side, title, state) {
       <h2>Nueva rifa</h2>
       ${warn ? `<p class="warn">${esc(warn)}</p>` : ''}
       <label class="fld"><span>Nombre del evento</span><input type="text" id="nw-title" maxlength="60" value="Rifa Grupo HTS" autocomplete="off" spellcheck="false"></label>
-      ${canProtect ? `<label class="opt"><input type="checkbox" id="nw-prot" checked><span><b>Proteger con contraseña</b><small>Las listas se guardan cifradas en este equipo y la página pide la contraseña cada vez que se abre.</small></span></label>
+      ${canProtect ? `<label class="opt"><input type="checkbox" id="nw-prot" checked><span><b>Proteger con contraseña</b><small>Mientras preparas, las listas se guardan cifradas en este equipo y la página pide la contraseña cada vez que se abre.</small></span></label>
       <div id="nw-box">
         <label class="fld"><span>Contraseña, de 8 caracteres o más</span><input type="password" id="nw-p1" autocomplete="new-password"></label>
         <label class="fld"><span>Repite la contraseña</span><input type="password" id="nw-p2" autocomplete="new-password"></label>
@@ -1270,17 +1500,22 @@ function renderNew(main, side, title, state) {
       <p class="err" id="nw-err" role="alert"></p>
       <div class="acts"><button class="btn" type="submit">Crear rifa</button><button class="link" type="button" data-act="home-menu">Cancelar</button></div>
     </form></div>`;
-  side.innerHTML = whereNote();
+  side.innerHTML = prepNote() + whereNote();
   const i = $('#nw-title'); i.focus(); i.select();
 }
 
 /* ---------- configuración por pasos ---------- */
 let step = 0, passOpen = false;
-const STEPS = ['Empleados', 'Premios', 'Rondas', 'Reglas y seguridad'];
+let allEmps = false;                  /* la lista de empleados se muestra entera o solo el principio */
+let pubPass = '', pubDone = null;      /* contraseña escrita en el paso Publicar y archivo recién creado */
+/* Con los datos publicados la configuración solo se consulta: no hay paso de publicar ni contraseña local. */
+const steps = () => pubOpen ? ['Empleados', 'Premios', 'Rondas', 'Reglas'] : ['Empleados', 'Premios', 'Rondas', 'Reglas y seguridad', 'Publicar'];
+const pubState = () => { const same = !!S.pub && S.pub.sig === defSig(); return { same, live: same && !!PUB && PUB.fp === S.pub.fp }; };
 function renderPass() {
   const box = $('#s-pass');
+  if (pubOpen) { box.innerHTML = ''; return; }
   if (S.demo) { box.innerHTML = '<p>La demostración usa datos inventados y no lleva contraseña.</p>'; return; }
-  if (!canStore) { box.innerHTML = '<p>Aquí no se guarda la rifa, así que no hay nada que proteger con contraseña. En la página publicada aparece la opción.</p>'; return; }
+  if (!canStore) { box.innerHTML = '<p>Aquí no se guarda la preparación, así que no hay nada que proteger con contraseña.</p>'; return; }
   if (!hasCrypto) { box.innerHTML = '<p>Este navegador no permite cifrar desde esta dirección. Abre la página por https para poder poner contraseña.</p>'; return; }
   if (passOpen) {
     box.innerHTML = `<form id="f-pass" autocomplete="off">
@@ -1292,27 +1527,70 @@ function renderPass() {
     return;
   }
   box.innerHTML = K
-    ? '<p>Esta rifa pide contraseña al abrir la página y las listas se guardan cifradas en este equipo.</p><div class="acts"><button class="btn ghost" data-act="pass-open">Cambiar contraseña</button><button class="link" data-act="pass-remove">Quitar contraseña</button></div>'
-    : '<p>Esta rifa no tiene contraseña: cualquiera que use este equipo puede abrirla y ver las listas.</p><div class="acts"><button class="btn" data-act="pass-open">Poner contraseña</button></div>';
+    ? '<p>La preparación pide contraseña al abrir la página y las listas se guardan cifradas en este equipo.</p><div class="acts"><button class="btn ghost" data-act="pass-open">Cambiar contraseña</button><button class="link" data-act="pass-remove">Quitar contraseña</button></div>'
+    : '<p>La preparación no tiene contraseña: cualquiera que use este equipo puede abrirla y ver las listas.</p><div class="acts"><button class="btn" data-act="pass-open">Poner contraseña</button></div>';
+}
+/* Paso Publicar: cifra las listas, las rondas y las reglas en un archivo para subir junto a la página. */
+function renderPub() {
+  const box = $('#s-pub');
+  if (pubOpen) { box.innerHTML = ''; return; }
+  const ready = S.emps.length > 0 && totalPrizes() > 0;
+  if (!ready) { box.innerHTML = '<p>Carga primero la lista de empleados y la de premios.</p>'; return; }
+  if (!hasCrypto) { box.innerHTML = '<p>Este navegador no permite cifrar desde esta dirección. Abre la página por https, o desde un archivo de este equipo.</p>'; return; }
+  const st = pubState(), when = S.pub ? new Date(S.pub.at).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) : '';
+  let h = '';
+  if (pubDone && st.same) {
+    h += `<div class="done">
+      <p class="big">Archivo creado: ${PUB_FILE}</p>
+      <dl class="facts"><dt>Huella</dt><dd class="fp">${fpText(pubDone.fp)}</dd><dt>Contiene</dt><dd>${plural(S.emps.length, 'persona', 'personas')} y ${plural(totalPrizes(), 'premio', 'premios')} en ${plural(S.rounds.length, 'ronda', 'rondas')}</dd></dl>
+      <ol class="how">
+        <li>En GitHub, entra al repositorio de la página y elige <b>Add file</b> y luego <b>Upload files</b>.</li>
+        <li>Sube <b>${PUB_FILE}</b> a la misma carpeta que index.html y confirma con <b>Commit changes</b>.</li>
+        <li>Espera unos minutos y abre la página: pedirá la contraseña y mostrará esta misma huella.</li>
+      </ol>
+      <p class="hint">Sube solo ese archivo, nunca el Excel ni otra lista sin cifrar. Para cambiar los datos, crea otro archivo y súbelo igual: reemplaza al anterior. Para borrarlos, elimina ${PUB_FILE} del repositorio.</p>
+      <div class="acts"><button class="link" data-act="pub-again">Descargar el archivo otra vez</button></div>
+    </div>`;
+  } else if (S.pub) {
+    h += `<p class="hint">${st.live ? `Estos datos son los que están publicados en la página, con huella ${fpText(S.pub.fp)}.`
+      : st.same ? `Ya creaste el archivo de estos datos el ${esc(when)}, con huella ${fpText(S.pub.fp)}. Si todavía no lo subes, puedes crear otro.`
+      : 'Los datos cambiaron desde el último archivo que creaste. Para que la página use los nuevos, crea otro archivo y súbelo.'}</p>`;
+  }
+  h += `<form id="f-pub" autocomplete="off">
+      <label class="fld"><span>Contraseña para abrir la rifa, de 12 caracteres o más</span><input type="text" id="pb-pass" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(pubPass)}"></label>
+      <div class="acts sub"><button class="link" type="button" data-act="pub-gen">Generar una al azar</button><button class="link" type="button" data-act="pub-copy">Copiar</button></div>
+      <p class="hint">El archivo cifrado queda a la vista de cualquiera en internet y lo único que lo protege es esta contraseña: que sea larga y que no se use en otro lado. La página la pide cada vez que se abre, así que guárdala en un lugar seguro.</p>
+      <p class="err" id="pb-err" role="alert"></p>
+      <div class="acts"><button class="btn" type="submit">${pubDone && st.same ? 'Crear otro archivo' : 'Crear archivo cifrado'}</button></div>
+    </form>`;
+  box.innerHTML = h;
 }
 function renderSetup() {
   if (!S) return show('home');
+  const ro = pubOpen, ST = steps();
+  if (step >= ST.length) step = ST.length - 1;
+  $('#v-setup').classList.toggle('ro', ro);
+  $('#s-bar').textContent = ro ? 'Configuración publicada' : 'Configurar la rifa';
+  $('#s-ro').hidden = !ro;
+  $('#s-rules').textContent = ro ? 'Reglas' : 'Reglas y seguridad';
   $('#s-name').textContent = S.title;
-  const E = S.emps, I = S.items, n = S.rounds.length, P = totalPrizes();
-  const sub = [E.length ? plural(E.length, 'persona', 'personas') : 'Sin cargar', P ? plural(P, 'premio', 'premios') : 'Sin cargar', roundsSub(), S.demo ? 'Demostración' : K ? 'Con contraseña' : 'Sin contraseña'];
-  const ok = [E.length > 0, P > 0, n > 0, !!K];
-  $('#s-steps').innerHTML = STEPS.map((t, i) => `<li class="row${i === step ? ' on' : ''}${i > step ? ' off' : ''}"><button class="step" data-act="step:${i}"${i === step ? ' aria-current="step"' : ''}><span class="n">${i + 1}</span><b>${t}</b><small>${ok[i] ? ICON.check : ''}${esc(sub[i])}</small></button></li>`).join('');
-  $('#s-rest').classList.toggle('off', step < STEPS.length - 1);
+  const E = S.emps, I = S.items, n = S.rounds.length, P = totalPrizes(), ps = ro ? null : pubState();
+  const sub = [E.length ? plural(E.length, 'persona', 'personas') : 'Sin cargar', P ? plural(P, 'premio', 'premios') : 'Sin cargar', roundsSub(),
+    ro ? (S.opts.once ? 'Una vez por persona' : 'Puede repetir en otra ronda') : S.demo ? 'Demostración' : K ? 'Con contraseña' : 'Sin contraseña',
+    ro ? '' : ps.live ? 'En la página' : ps.same ? 'Archivo creado' : S.pub ? 'Hay cambios sin publicar' : 'Sin publicar'];
+  const ok = [E.length > 0, P > 0, n > 0, ro || !!K, !ro && ps.same];
+  $('#s-steps').innerHTML = ST.map((t, i) => `<li class="row${i === step ? ' on' : ''}${i > step ? ' off' : ''}"><button class="step" data-act="step:${i}"${i === step ? ' aria-current="step"' : ''}><span class="n">${i + 1}</span><b>${t}</b><small>${ok[i] ? ICON.check : ''}${esc(sub[i])}</small></button></li>`).join('');
+  $('#s-rest').classList.toggle('off', step < ST.length - 1);
   $$('#s-pane [data-step]').forEach(s => { s.hidden = +s.dataset.step !== step; });
 
   const se = $('#sum-emps');
   if (!E.length) se.innerHTML = '';
   else {
-    const now = today(), T = E.map(e => tenOf(e, now)), hA = E.some(e => e.area), hN = E.some(e => e.num), hS = E.some(e => e.since), hT = T.some(t => t !== null), noT = T.filter(t => t === null).length, show = E.slice(0, 6);
+    const now = today(), T = E.map(e => tenOf(e, now)), hA = E.some(e => e.area), hN = E.some(e => e.num), hS = E.some(e => e.since), hT = T.some(t => t !== null), noT = T.filter(t => t === null).length, show = allEmps ? E : E.slice(0, 6);
     se.innerHTML = `<p class="big">${plural(E.length, 'persona', 'personas')}</p>
       <table class="pv"><thead><tr>${hN ? '<th>Número</th>' : ''}<th>Nombre</th>${hA ? '<th>Área</th>' : ''}${hS ? '<th>Ingreso</th>' : ''}${hT ? '<th>Antigüedad hoy</th>' : ''}</tr></thead>
       <tbody>${show.map((e, i) => `<tr>${hN ? `<td>${esc(e.num)}</td>` : ''}<td>${esc(e.name)}</td>${hA ? `<td>${esc(e.area)}</td>` : ''}${hS ? `<td>${e.since ? dateText(e.since) : ''}</td>` : ''}${hT ? `<td>${esc(tenText(T[i]))}</td>` : ''}</tr>`).join('')}</tbody></table>
-      <p class="note">${E.length > show.length ? `Se muestran las primeras ${show.length}. ` : ''}${noT && (hT || ruled().length) ? `${plural(noT, 'persona no trae', 'personas no traen')} fecha de ingreso; ${noT === 1 ? 'participa' : 'participan'} en todas las rondas. ` : ''}<button class="link" data-act="clear:emps">Quitar lista</button></p>`;
+      <p class="note">${E.length > show.length ? `Se muestran las primeras ${show.length}. ` : ''}${noT && (hT || ruled().length) ? `${plural(noT, 'persona no trae', 'personas no traen')} fecha de ingreso; ${noT === 1 ? 'participa' : 'participan'} en todas las rondas. ` : ''}${E.length > 6 ? `<button class="link" data-act="emps-all">${allEmps ? 'Ver solo las primeras' : `Ver las ${fmt(E.length)}`}</button>` : ''}${ro ? '' : '<button class="link" data-act="clear:emps">Quitar lista</button>'}</p>`;
   }
   const si = $('#sum-items');
   if (!I.length) si.innerHTML = '';
@@ -1321,25 +1599,28 @@ function renderSetup() {
     si.innerHTML = `<p class="big">${plural(P, 'premio', 'premios')} en ${plural(n, 'ronda', 'rondas')}</p>
       <table class="pv"><thead><tr><th>Categoría</th><th>Producto</th><th class="num">Cantidad</th></tr></thead>
       <tbody>${show.map(i => `<tr><td>${esc(name(i.rk))}</td><td>${esc(i.name)}</td><td class="num">${i.qty}</td></tr>`).join('')}</tbody></table>
-      <p class="note">${I.length > show.length ? `Se muestran los primeros ${show.length} productos de ${I.length}. ` : ''}<button class="link" data-act="clear:items">Quitar lista</button></p>`;
+      <p class="note">${I.length > show.length ? `Se muestran los primeros ${show.length} productos de ${I.length}. ` : ''}${ro ? '' : '<button class="link" data-act="clear:items">Quitar lista</button>'}</p>`;
   }
   $('#rounds-list').innerHTML = n ? S.rounds.map((r, i) => {
     const its = itemsOf(r.key), t = totalOf(r.key), g = givenOf(r.key);
     const detail = its.length === 1 && norm(its[0].name) === r.key ? '' : ': ' + its.map(x => `${esc(x.name)}${x.qty > 1 ? ' ×' + x.qty : ''}`).join(', ');
     const on = r.min != null, note = on ? ruleNote(r) : null;
-    return `<li><span class="rn">${i + 1}</span><div><b>${esc(r.name)}</b><small>${plural(t, 'premio', 'premios')}${detail}${g ? `. Ya se ${g === 1 ? 'sorteó' : 'sortearon'} ${g}.` : ''}</small></div>
+    const head = `<li><span class="rn">${i + 1}</span><div><b>${esc(r.name)}</b><small>${plural(t, 'premio', 'premios')}${detail}${g ? `. Ya se ${g === 1 ? 'sorteó' : 'sortearon'} ${g}.` : ''}</small></div>`;
+    if (ro) return head + '<div class="mv"></div>' + (minOf(r) !== null ? `<div class="rule"><p class="rule-on">Pide ${tenText(r.min)} o más de antigüedad.</p><p class="rule-n${note.bad ? ' bad' : ''}">${esc(note.text)}</p></div>` : '') + '</li>';
+    return head + `
       <div class="mv"><button class="sq" data-act="up:${i}" aria-label="Subir ${esc(r.name)}"${i ? '' : ' disabled'}>${ICON.up}</button><button class="sq" data-act="down:${i}" aria-label="Bajar ${esc(r.name)}"${i < n - 1 ? '' : ' disabled'}>${ICON.down}</button></div>
       <div class="rule"><label class="chk"><input type="checkbox" data-rule="${i}"${on ? ' checked' : ''}><span>Pedir antigüedad mínima</span></label>${on ? `<label class="yr"><span>Años</span><input type="number" data-min="${i}" min="0" max="60" step="0.5" value="${r.min}" inputmode="decimal"></label><p class="rule-n${note.bad ? ' bad' : ''}" aria-live="polite">${esc(note.text)}</p>` : ''}</div></li>`;
   }).join('') : '<li class="empty">Las rondas aparecen aquí al cargar los premios: una por cada categoría, en el orden de la lista.</li>';
 
   const ti = $('#f-title'); if (document.activeElement !== ti) ti.value = S.title;
+  ti.disabled = ro; $('#o-once').disabled = ro;
   $('#o-once').checked = !!S.opts.once; $('#o-sound').checked = !!S.opts.sound; $('#o-motion').checked = S.opts.motion !== false;
   $$('input[name=secs]').forEach(x => { x.checked = +x.value === +S.opts.secs; });
-  renderPass();
+  renderPass(); renderPub();
 
-  const last = step === STEPS.length - 1;
+  const last = step === ST.length - 1;
   $('#s-nav').innerHTML = (step ? `<button class="btn ghost" data-act="step:${step - 1}">Anterior</button>` : '<span></span>') +
-    (last ? '<button class="btn" data-act="to-home">Listo, volver al inicio</button>' : `<button class="btn" data-act="step:${step + 1}">Siguiente: ${STEPS[step + 1].toLowerCase()}</button>`);
+    (last ? '<button class="btn" data-act="to-home">Listo, volver al inicio</button>' : `<button class="btn" data-act="step:${step + 1}">Siguiente: ${ST[step + 1].toLowerCase()}</button>`);
 }
 
 /* ---------- proyección ---------- */
@@ -1421,6 +1702,7 @@ function renderStage() {
   el.dataset.mode = mode;
   const n = S.rounds.length, tot = totalOf(r.key), giv = givenOf(r.key), left = tot - giv, P = pool(r.key), its = itemsOf(r.key), multi = its.length > 1;
   $('#g-title').textContent = S.title;
+  $('#g-trial').hidden = pubOpen;      /* sin datos publicados, lo que se proyecta es un ensayo */
   $('#g-rn').textContent = `Ronda ${S.cur + 1} de ${n}`;
   $('#g-rname').textContent = r.name;
   $('#g-count').textContent = `${giv} de ${plural(tot, 'premio', 'premios')}`;
@@ -1705,23 +1987,25 @@ function stopFx() { cancelAnimationFrame(fxRaf); const cv = $('#fx'); cv.getCont
 function renderResults() {
   if (!S) return show('home');
   const W = validWins(), P = totalPrizes();
-  $('#r-sub').textContent = `${S.title}. ${W.length === P ? plural(W.length, 'premio entregado', 'premios entregados') : `${fmt(W.length)} de ${plural(P, 'premio sorteado', 'premios sorteados')}`}.`;
+  $('#r-sub').textContent = `${S.title}. ${W.length === P ? plural(W.length, 'premio entregado', 'premios entregados') : `${fmt(W.length)} de ${plural(P, 'premio sorteado', 'premios sorteados')}`}. ${pubOpen ? `Datos publicados, huella ${fpText(PUB.fp)}.` : 'Ensayo: datos sin publicar.'}`;
   $('#r-body').innerHTML = S.rounds.map((r, i) => {
     const ws = W.filter(w => w.rk === r.key), left = leftOf(r.key), multi = itemsOf(r.key).length > 1;
     return `<section class="r-round${ws.length <= 10 ? ' keep' : ''}"><h2><span class="n">${i + 1}</span><b>${esc(r.name)}</b></h2><ol>${ws.map((w, j) => `<li><span class="k">${j + 1}</span><b>${esc(w.name)}</b><small>${esc([multi ? w.prize : '', w.area, w.num ? 'No. ' + w.num : ''].filter(Boolean).join(', '))}</small></li>`).join('')}</ol>${left ? `<p class="pend">${ws.length ? 'Faltan' : 'Sin sortear:'} ${plural(left, 'premio', 'premios')}${ws.length ? ' por sortear' : ''}.</p>` : ''}</section>`;
   }).join('');
   const V = S.wins.filter(w => w.void);
   $('#r-foot').innerHTML = (V.length ? `<p>Premios anulados porque la persona no estaba: ${esc(V.map(w => `${w.name} (${w.prize})`).join(', '))}.</p>` : '') +
-    (S.demo ? '' : '<p>Cuando ya no necesites la rifa en este equipo, descarga la lista y borra los datos. <button class="link" data-act="wipe">Borrar datos de este equipo</button></p>');
+    (pubOpen ? '<p>Al terminar el evento, descarga la lista y borra el sorteo de este navegador. <button class="link" data-act="wipe">Borrar el sorteo de este navegador</button></p>'
+      : S.demo ? '' : '<p>Estos ganadores son de un ensayo. Cuando ya no necesites la preparación en este equipo, borra los datos. <button class="link" data-act="wipe">Borrar datos de este equipo</button></p>');
   if (!reduced()) $$('.r-round').forEach((el, i) => { el.classList.add('in'); el.style.animationDelay = Math.min(i * 80, 800) + 'ms'; });
 }
 function exportCsv() {
   const order = new Map(S.rounds.map((r, i) => [r.key, i]));
+  const origin = pubOpen ? 'Publicados, huella ' + fpText(PUB.fp) : 'Ensayo, sin publicar';
   const rows = S.wins.slice().sort((a, b) => ((order.get(a.rk) || 0) - (order.get(b.rk) || 0)) || (a.at - b.at)).map(w => [
     (order.get(w.rk) || 0) + 1, w.round, w.prize, w.name, w.num, w.area, w.since || '', w.ten == null ? '' : String(Math.floor(w.ten * 100) / 100),
-    new Date(w.at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' }), w.void ? 'Anulado' : 'Ganador']);
+    new Date(w.at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' }), w.void ? 'Anulado' : 'Ganador', origin]);
   if (!rows.length) return toast('Todavía no hay ganadores que descargar.');
-  download('ganadores-rifa.csv', toCsv([['Ronda', 'Categoría', 'Premio', 'Nombre', 'Número de empleado', 'Área', 'Fecha de ingreso', 'Antigüedad (años)', 'Fecha y hora', 'Estado']].concat(rows)), 'text/csv;charset=utf-8');
+  download(pubOpen ? 'ganadores-rifa.csv' : 'ganadores-ensayo.csv', toCsv([['Ronda', 'Categoría', 'Premio', 'Nombre', 'Número de empleado', 'Área', 'Fecha de ingreso', 'Antigüedad (años)', 'Fecha y hora', 'Estado', 'Datos']].concat(rows)), 'text/csv;charset=utf-8');
 }
 
 /* ---------- navegación ---------- */
@@ -1754,6 +2038,8 @@ function wake() {
 
 let fileKind = 'emps';
 async function run(act, arg) {
+  /* con los datos publicados no se carga ni se cambia nada */
+  if (pubOpen && /^(new|demo|file|paste|use|clear|up|down|pass-open|pass-cancel|pass-remove|pass-go|to-pub|pub-gen|pub-copy|pub-again)$/.test(act)) return;
   switch (act) {
     /* inicio */
     case 'new': if (!busy) { homeMode = 'new'; view = 'home'; if (S) S.view = 'home'; show('home'); } break;
@@ -1761,16 +2047,34 @@ async function run(act, arg) {
     case 'to-home': if (!busy) { homeMode = 'menu'; show('home'); } break;
     case 'demo': await loadDemo(); homeMode = 'menu'; show('home'); toast('Demostración lista: 64 personas inventadas y 24 premios.'); break;
     case 'to-setup': if (!busy && S) { step = !S.emps.length ? 0 : !S.items.length ? 1 : 0; passOpen = false; show('setup'); } break;
+    case 'to-pub': if (!busy && S) { step = 4; passOpen = false; show('setup'); const i = $('#pb-pass'); if (i) i.focus(); } break;
+    /* preparación y rifa publicada son la misma página: la dirección terminada en #preparar abre la preparación */
+    case 'prep-on': location.hash = 'preparar'; reloadWith(''); break;
+    case 'prep-off': try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } reloadWith(''); break;
+    case 'retry': reloadWith(''); break;
+    case 'pub-gen': pubPass = genPass(); pubDone = null; renderPub(); { const i = $('#pb-pass'); if (i) i.select(); } break;
+    case 'pub-copy':
+      if (!pubPass) return toast('Primero escribe o genera la contraseña.');
+      try { await navigator.clipboard.writeText(pubPass); toast('Contraseña copiada.'); } catch (e) { const i = $('#pb-pass'); if (i) i.select(); toast('No se pudo copiar sola: está seleccionada para que la copies.'); }
+      break;
+    case 'emps-all': allEmps = !allEmps; renderSetup(); break;
+    case 'pub-again': if (pubDone) download(PUB_FILE, pubDone.text, 'application/json'); break;
     case 'pass-go': if (S) { step = 3; passOpen = true; show('setup'); const i = $('#ps-p1'); if (i) i.focus(); } break;
-    case 'step': step = Math.max(0, Math.min(STEPS.length - 1, +arg)); passOpen = false; renderSetup(); window.scrollTo(0, 0); break;
+    case 'step': step = Math.max(0, Math.min(steps().length - 1, +arg)); passOpen = false; renderSetup(); window.scrollTo(0, 0); break;
     case 'start': enterStage(false); break;
     case 'to-stage': enterStage(true); break;
     case 'to-results': if (!busy && S) show('results'); break;
     case 'lock': if (await lock()) reloadWith(''); else toast('No se pudo guardar la rifa cifrada, así que sigue abierta.', true); break;
     case 'reset':
-      if (S && await ask('¿Reiniciar el sorteo?', `Se borran los ${plural(validWins().length, 'ganador', 'ganadores')} y la rifa empieza de nuevo. Las listas de empleados y premios se conservan.`, [['yes', 'Borrar ganadores'], [null, 'Cancelar']])) { S.wins = []; S.cur = 0; S.pick = null; save(); show('home'); toast('Sorteo reiniciado. Las listas siguen cargadas.'); }
+      if (S && await ask('¿Reiniciar el sorteo?', `Se borran los ${plural(validWins().length, 'ganador', 'ganadores')} y la rifa empieza de nuevo. Las listas de empleados y premios no cambian.`, [['yes', 'Borrar ganadores'], [null, 'Cancelar']])) { S.wins = []; S.cur = 0; S.pick = null; save(); show('home'); toast('Sorteo reiniciado.'); }
       break;
     case 'wipe': {
+      if (official()) {
+        const n = S ? validWins().length : 0;
+        if (!(await ask('¿Borrar el sorteo de este navegador?', `Se ${n ? `eliminan ${plural(n, 'ganador', 'ganadores')} y` : 'elimina'} la copia cifrada guardada aquí. No se puede deshacer.${n ? ' Si necesitas la lista de ganadores, descárgala antes.' : ''} Los datos publicados siguen en la página hasta que se borre el archivo del sitio.`, [['yes', 'Borrar el sorteo'], [null, 'Cancelar']]))) return;
+        wipe(); reloadWith('Sorteo borrado de este navegador.');
+        break;
+      }
       const demo = !!(S && S.demo), w = S ? validWins().length : 0;
       const text = demo ? 'Se quitan de este equipo las personas y los premios inventados.'
         : (S ? `Se eliminan de este equipo ${plural(S.emps.length, 'persona', 'personas')}, los premios y ${plural(w, 'ganador', 'ganadores')}.` : 'Se elimina la rifa guardada en este equipo, sin abrirla.') + ' No se puede deshacer.' + (w ? ' Si necesitas la lista de ganadores, descárgala antes.' : '');
@@ -1847,15 +2151,37 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, btn = $('button[type=submit]', f), label = btn.textContent;
   const wait = t => { btn.disabled = true; btn.textContent = t; }, back = () => { btn.disabled = false; btn.textContent = label; };
-  if (f.id === 'f-lock') {
+  if (f.id === 'f-publock') {
+    const inp = $('#pl-pass'), err = $('#pl-err');
+    if (!inp.value.trim()) return inp.focus();
+    err.textContent = ''; wait('Abriendo');
+    let ok = false;
+    try { ok = await openPublished(inp.value.trim()); } catch (x) { back(); err.textContent = 'Este navegador no pudo descifrar los datos.'; return; }
+    if (!ok) { back(); err.textContent = 'Contraseña incorrecta.'; inp.value = ''; inp.focus(); return; }
+    afterOpen();
+  } else if (f.id === 'f-pub') {
+    if (pubOpen || !S) return;
+    const inp = $('#pb-pass'), err = $('#pb-err'), p = inp.value.trim();
+    const bad = p.length < 12 ? 'La contraseña necesita 12 caracteres o más: es lo único que protege el archivo publicado.' : new Set(p).size < 6 ? 'Esa contraseña repite demasiado los mismos caracteres. Prueba con «Generar una al azar».' : '';
+    if (bad) { err.textContent = bad; inp.focus(); return; }
+    wait('Cifrando');
+    try {
+      const r = await buildPublication(p);
+      pubPass = p; pubDone = { text: r.text, fp: r.fp }; S.pub = { fp: r.fp, at: r.at, sig: defSig() }; save();
+      download(PUB_FILE, r.text, 'application/json');
+    } catch (x) { back(); err.textContent = 'No se pudo crear el archivo cifrado en este navegador.'; return; }
+    renderSetup(); window.scrollTo(0, 0);
+    toast('Archivo cifrado creado. Súbelo junto a index.html.');
+  } else if (f.id === 'f-lock') {
     const inp = $('#lk-pass'), err = $('#lk-err');
     if (!inp.value) return inp.focus();
-    wait('Abriendo');
+    err.textContent = ''; wait('Abriendo');
     let ok = false;
     try { ok = await unlock(inp.value); } catch (x) { back(); err.textContent = 'Este navegador no pudo descifrar la rifa.'; return; }
     if (!ok) { back(); err.textContent = 'Contraseña incorrecta.'; inp.value = ''; inp.focus(); return; }
     afterOpen();
   } else if (f.id === 'f-new') {
+    if (pubOpen) return;
     const err = $('#nw-err'), prot = !!($('#nw-prot') && $('#nw-prot').checked), p1 = prot ? $('#nw-p1').value : '';
     const bad = prot ? passError(p1, $('#nw-p2').value) : '';
     if (bad) { err.textContent = bad; return; }
@@ -1903,14 +2229,14 @@ $$('[data-drop]').forEach(p => {
 /* requisito de antigüedad de cada ronda */
 $('#rounds-list').addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.rule === undefined) return;
+  if (t.dataset.rule === undefined || pubOpen) return;
   S.rounds[+t.dataset.rule].min = t.checked ? 1 : null;
   save(); renderSetup();
   const inp = $(`[data-min="${t.dataset.rule}"]`); if (inp) inp.select();
 });
 $('#rounds-list').addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.min === undefined) return;
+  if (t.dataset.min === undefined || pubOpen) return;
   const v = parseFloat(String(t.value).replace(',', '.')), r = S.rounds[+t.dataset.min];
   r.min = isFinite(v) && v > 0 ? Math.min(v, 60) : 0;
   save();
@@ -1919,20 +2245,38 @@ $('#rounds-list').addEventListener('input', e => {
   if (sm) sm.innerHTML = ICON.check + esc(roundsSub());
 });
 let titleT = 0;
-$('#f-title').addEventListener('input', e => { S.title = e.target.value.trim() || 'Rifa'; $('#s-name').textContent = S.title; clearTimeout(titleT); titleT = setTimeout(save, 300); });
-$('#o-once').addEventListener('change', e => { S.opts.once = e.target.checked; save(); });
+$('#s-pub').addEventListener('input', e => { if (e.target.id === 'pb-pass') { pubPass = e.target.value; $('#pb-err').textContent = ''; } });
+$('#f-title').addEventListener('input', e => { if (pubOpen) return; S.title = e.target.value.trim() || 'Rifa'; $('#s-name').textContent = S.title; clearTimeout(titleT); titleT = setTimeout(save, 300); });
+$('#o-once').addEventListener('change', e => { if (pubOpen) { e.target.checked = !!S.opts.once; return; } S.opts.once = e.target.checked; save(); });
 $('#o-sound').addEventListener('change', e => { S.opts.sound = e.target.checked; save(); if (S.opts.sound) tick(); });
 $('#o-motion').addEventListener('change', e => { S.opts.motion = e.target.checked; save(); document.documentElement.classList.toggle('no-motion', reduced()); });
 $$('input[name=secs]').forEach(x => x.addEventListener('change', () => { S.opts.secs = +x.value; save(); }));
 
 /* ---------- arranque ---------- */
 $$('[data-logo]').forEach(i => { i.src = LOGO; });
-const boot = readStored();
-if (boot && boot.enc) stored = boot;
-else if (boot) { S = hydrate(boot.data); if (boot.moved) save(); }
-if (S) afterOpen(); else show('home');
-if (boot && boot.moved) toast('Se recuperó la rifa hecha con la versión anterior. Ahora puedes ponerle contraseña.');
-try { const note = sessionStorage.getItem('rifa-aviso'); if (note) { sessionStorage.removeItem('rifa-aviso'); toast(note); } } catch (e) { /* sin aviso */ }
+/* preparación: la rifa que quien administra guarda en este navegador */
+function bootPrep() {
+  const boot = readStored();
+  if (boot && boot.enc) stored = boot;
+  else if (boot) { S = hydrate(boot.data); if (boot.moved) save(); }
+  if (S) afterOpen(); else show('home');
+  if (boot && boot.moved) toast('Se recuperó la rifa hecha con la versión anterior. Ahora puedes ponerle contraseña.');
+}
+(async () => {
+  try { localStorage.getItem(KEY); } catch (e) { canStore = false; }
+  prep = location.hash === '#preparar';
+  const web = /^https?:$/.test(location.protocol);
+  $('#h-title').textContent = 'Rifa Grupo HTS';
+  if (web) $('#h-main').innerHTML = '<div class="row"><div class="form"><p>Buscando los datos publicados.</p></div></div>';
+  let found = { state: 'local' };
+  if (web) { try { found = await findPublished(); } catch (e) { found = { state: 'unknown' }; } }
+  probe = found.state;
+  if (found.state === 'ok') PUB = found;
+  if (PUB && !prep) show('home'); else bootPrep();
+  if (found.cleaned) toast('Los datos publicados se quitaron de la página. También se borró lo que quedaba en este navegador.');
+  try { const note = sessionStorage.getItem('rifa-aviso'); if (note) { sessionStorage.removeItem('rifa-aviso'); toast(note); } } catch (e) { /* sin aviso */ }
+  window.addEventListener('hashchange', () => { if ((location.hash === '#preparar') !== prep) location.reload(); });
+})();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 })();
 </script>
